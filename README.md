@@ -4,7 +4,7 @@ Template repository for Morphe Patches.
 
 ## ❓ About
 
-Patches for apps I like.
+Derivative patches for apps I like, made with aid from LLMs.
 
 <!-- TODO: Update this about section with a brief introduction/summary about this repo and what it offers. -->
 
