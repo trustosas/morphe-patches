@@ -12,7 +12,7 @@ Patches for apps I like.
 
 Click the button below, or manually add this repo url to Morphe Manager: https://github.com/trustosas/morphe-patches
 
-<a href="https://morphe.software/add-source?github=trustosas/morphe-patches">
+<a href="https://morphe.software/add-source?github=trustosas/morphe%20patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
