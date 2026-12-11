@@ -1,6 +1,6 @@
-# 👋🧩 Morphe Patches template
+# 👋🧩 Morphe Patches
 
-Template repository for Morphe Patches.
+Repository for Morphe Patches.
 
 ## ❓ About
 
