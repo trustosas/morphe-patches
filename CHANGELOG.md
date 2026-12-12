@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/trustosas/morphe-patches/compare/v1.0.0...v1.0.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* use the condition names provided by WeatherMaster in the Niagara payload ([71b7516](https://github.com/trustosas/morphe-patches/commit/71b7516040903711c001d4bee63b2dcd7135a6f4))
+
 ## [1.0.1-dev.1](https://github.com/trustosas/morphe-patches/compare/v1.0.0...v1.0.1-dev.1) (2026-12-12)
 
 ### 🐛 Bug Fixes
