@@ -30,6 +30,8 @@ Click the button below, or manually add this repo url to Morphe Manager: https:/
 
 #### A list of your patches will automatically be shown here after your first patches release is created.
 
+<!-- PATCHES_END -->
+
 &nbsp;
 
 ## 📜 License
