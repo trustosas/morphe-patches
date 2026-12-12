@@ -83,4 +83,41 @@ object Constants {
             )
         )
     )
+
+    val COMPATIBILITY_NIAGARA = Compatibility(
+        name = "Niagara Launcher",
+        packageName = "bitpit.launcher",
+        apkFileType = ApkFileType.APK,
+        appIconColor = 0x1B1B1B,
+        targets = listOf(
+            // Every patch step finds its targets by structure, never by obfuscated name,
+            // so newer versions are expected to work.
+            AppTarget(version = null, isExperimental = true),
+            // Version the patch was developed against.
+            AppTarget(version = "1.16.41")
+        )
+    )
+
+    val COMPATIBILITY_WEATHERMASTER = Compatibility(
+        name = "WeatherMaster",
+        packageName = "com.pranshulgg.weather_master_app",
+        apkFileType = ApkFileType.APK,
+        appIconColor = 0x6750A4,
+        targets = listOf(
+            AppTarget(version = null, isExperimental = true),
+            AppTarget(version = "3.11.1")
+        )
+    )
+
+    // Play Store build of WeatherMaster, which has a different package name.
+    val COMPATIBILITY_WEATHERMASTER_PLAY = Compatibility(
+        name = "WeatherMaster (Play Store)",
+        packageName = "com.pranshulgg.weather_master",
+        apkFileType = ApkFileType.APK,
+        appIconColor = 0x6750A4,
+        targets = listOf(
+            AppTarget(version = null, isExperimental = true),
+            AppTarget(version = "3.11.1")
+        )
+    )
 }
