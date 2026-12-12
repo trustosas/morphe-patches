@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.0.1** (`main`) · **3 patches** across **3 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.1.0-dev.1** (`dev`) · **4 patches** across **3 apps** · back to [README](README.md)
 
 ---
 
@@ -10,6 +10,7 @@
 
 | Patch | Details |
 |---|---|
+| **Open WeatherMaster** | Opens WeatherMaster instead of OpenWeather when long-pressing the hourly weather strip. WeatherMaster must be installed.<br><sub>Options: WeatherMaster package</sub> |
 | **WeatherMaster weather source** | Takes the at-a-glance weather from the patched WeatherMaster app instead of Niagara's own weather service, so no Niagara account is needed. Niagara pulls when the agenda is tapped and whenever WeatherMaster broadcasts new data. Requires the "WeatherMaster weather broadcast" patch applied to WeatherMaster. |
 
 ---

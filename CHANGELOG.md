@@ -1,3 +1,9 @@
+## [1.1.0-dev.1](https://github.com/trustosas/morphe-patches/compare/v1.0.1...v1.1.0-dev.1) (2026-12-12)
+
+### ✨ New Features
+
+* **niagara:** open WeatherMaster on weather strip long press ([085f787](https://github.com/trustosas/morphe-patches/commit/085f78704fed19ae807878a456fce02d5780f38d))
+
 ## [1.0.1](https://github.com/trustosas/morphe-patches/compare/v1.0.0...v1.0.1) (2026-12-12)
 
 ### 🐛 Bug Fixes
