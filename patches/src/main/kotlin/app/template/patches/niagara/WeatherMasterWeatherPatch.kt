@@ -16,6 +16,7 @@ import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
+import org.w3c.dom.Element
 
 private const val EXTENSION = "Lapp/template/extension/niagara/NiagaraWeatherBridge;"
 private const val REPOSITORY_INTERFACE = "Lapp/template/extension/niagara/WeatherRepositoryBridge;"
@@ -54,6 +55,18 @@ val weatherMasterWeatherPatch = patch(
                 actions = listOf(ACTION_WEATHER_UPDATED),
             )
             WEATHERMASTER_PACKAGES.forEach { manifest.allowPackageVisibility(it) }
+        }
+
+        // The weather settings credit reads "Powered by <open_weather>". Name the real source.
+        // It is cosmetic, so a Niagara version without this resource is left alone.
+        document("res/values/strings.xml").use { strings ->
+            val nodes = strings.getElementsByTagName("string")
+            for (i in 0 until nodes.length) {
+                val node = nodes.item(i)
+                if ((node as? Element)?.getAttribute("name") == "open_weather") {
+                    node.textContent = "WeatherMaster"
+                }
+            }
         }
 
         val refreshMethod = WeatherRefreshFingerprint.originalMethod
