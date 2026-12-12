@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/trustosas/morphe-patches/compare/v1.1.0...v1.2.0) (2026-12-12)
+
+### ✨ New Features
+
+* **niagara:** credit WeatherMaster in the weather settings ([191b703](https://github.com/trustosas/morphe-patches/commit/191b7031a7dc8d82851bffa5b6adbb25fb107cd2))
+
 ## [1.2.0-dev.1](https://github.com/trustosas/morphe-patches/compare/v1.1.0...v1.2.0-dev.1) (2026-12-12)
 
 ### ✨ New Features
