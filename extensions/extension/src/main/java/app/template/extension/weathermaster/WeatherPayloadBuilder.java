@@ -1,5 +1,7 @@
 package app.template.extension.weathermaster;
 
+import android.content.Context;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -27,7 +29,7 @@ final class WeatherPayloadBuilder {
     private WeatherPayloadBuilder() {
     }
 
-    static String build(Object weather) throws Exception {
+    static String build(Context context, Object weather) throws Exception {
         Object location = call(weather, "getLocation");
         Object current = call(weather, "getCurrent");
         List<?> hourlySource = (List<?>) call(weather, "getHourly");
@@ -52,7 +54,8 @@ final class WeatherPayloadBuilder {
             .put("temp", round(currentTemp))
             .put("feels_like", round(currentFeels != null ? currentFeels : currentTemp))
             .put("weather", conditions(
-                conditionName(call(current, "getWeatherCondition")),
+                context,
+                call(current, "getWeatherCondition"),
                 number(call(current, "getWindSpeed")),
                 isDay(updatedMs, sun, zone)));
 
@@ -80,7 +83,8 @@ final class WeatherPayloadBuilder {
                 .put("feels_like", round(temp))
                 .put("pop", pop == null ? 0.0 : round(pop / 100.0))
                 .put("weather", conditions(
-                    conditionName(call(hour, "getWeatherCondition")),
+                    context,
+                    call(hour, "getWeatherCondition"),
                     number(call(hour, "getWindSpeed")),
                     isDay(timeMs, sun, zone))));
         }
@@ -110,7 +114,8 @@ final class WeatherPayloadBuilder {
                     .put("morn", round(min)))
                 .put("pop", pop == null ? 0.0 : round(pop / 100.0))
                 .put("weather", conditions(
-                    conditionName(call(day, "getWeatherCondition")),
+                    context,
+                    call(day, "getWeatherCondition"),
                     number(call(day, "getWindSpeed")),
                     true)));
         }
@@ -134,8 +139,10 @@ final class WeatherPayloadBuilder {
 
     // ---- Conditions -------------------------------------------------------------------------
 
-    private static JSONArray conditions(String condition, Double windKmh, boolean day)
-        throws Exception {
+    private static JSONArray conditions(
+        Context context, Object conditionValue, Double windKmh, boolean day
+    ) throws Exception {
+        String condition = conditionName(conditionValue);
         int id = owmId(condition);
         boolean calm = id == 800 || id == 801 || id == 803 || id == 804;
         if (calm && windKmh != null && windKmh >= WINDY_KMH) {
@@ -143,7 +150,7 @@ final class WeatherPayloadBuilder {
         }
         return new JSONArray().put(new JSONObject()
             .put("id", id)
-            .put("description", description(id))
+            .put("description", label(context, conditionValue, id))
             .put("icon", day ? "d" : "n"));
     }
 
@@ -203,6 +210,27 @@ final class WeatherPayloadBuilder {
             return condition.contains("CLEAR") ? 801 : 803;
         }
         return 800;
+    }
+
+    /**
+     * The condition name WeatherMaster itself shows, in the app's language (its
+     * WeatherCondition.toLabel). Only if that cannot be read is a generic English name used.
+     */
+    private static String label(Context context, Object condition, int id) {
+        if (context != null && condition != null) {
+            try {
+                Method toLabel = Class
+                    .forName("com.pranshulgg.weather_master_app.core.model.weather.WeatherConditionKt")
+                    .getMethod("toLabel", condition.getClass(), Context.class);
+                Object label = toLabel.invoke(null, condition, context);
+                if (label instanceof String && !((String) label).isEmpty()) {
+                    return (String) label;
+                }
+            } catch (Exception ignored) {
+                // Fall through to the generic name.
+            }
+        }
+        return description(id);
     }
 
     private static String description(int id) {

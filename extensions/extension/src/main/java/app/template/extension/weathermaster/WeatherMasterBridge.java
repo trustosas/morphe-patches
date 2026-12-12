@@ -60,7 +60,7 @@ public final class WeatherMasterBridge {
             if (now - lastBroadcastAt < DEBOUNCE_MS) {
                 return;
             }
-            String json = WeatherPayloadBuilder.build(weather);
+            String json = WeatherPayloadBuilder.build(context, weather);
             if (json == null) {
                 Log.w(TAG, "weather has no usable data, nothing published");
                 return;

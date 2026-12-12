@@ -19,14 +19,13 @@ Click the button below, or manually add this repo url to Morphe Manager: https:/
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.0.0](https://github.com/trustosas/morphe-patches/releases/tag/v1.0.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**4 patches** across **4 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.0.1-dev.1](https://github.com/trustosas/morphe-patches/releases/tag/v1.0.1-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**3 patches** across **3 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
 | 1 | [**Niagara Launcher**](PATCHES.md#niagara-launcher-bitpitlauncher) | 1 | `1.16.41` | [`bitpit.launcher`](https://play.google.com/store/apps/details?id=bitpit.launcher) |
 | 2 | [**WeatherMaster**](PATCHES.md#weathermaster-compranshulggweather_master_app) | 1 | `3.11.1` | [`com.pranshulgg.weather_master_app`](https://play.google.com/store/apps/details?id=com.pranshulgg.weather_master_app) |
 | 3 | [**WeatherMaster (Play Store)**](PATCHES.md#weathermaster-play-store-compranshulggweather_master) | 1 | `3.11.1` | [`com.pranshulgg.weather_master`](https://play.google.com/store/apps/details?id=com.pranshulgg.weather_master) |
-| 4 | [**XYZ app**](PATCHES.md#xyz-app-comexampleapp) | 1 | `2.0.0`, `1.0.2` | [`com.example.app`](https://play.google.com/store/apps/details?id=com.example.app) |
 <!-- PATCHES_END -->
 
 &nbsp;
