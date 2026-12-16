@@ -1,3 +1,9 @@
+## [1.2.1-dev.2](https://github.com/trustosas/morphe-patches/compare/v1.2.1-dev.1...v1.2.1-dev.2) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* log weather bridge activity and drop the redundant current-point insertion ([fe13272](https://github.com/trustosas/morphe-patches/commit/fe1327232e184b683301ea4a067130eb5b51391a))
+
 ## [1.2.1-dev.1](https://github.com/trustosas/morphe-patches/compare/v1.2.0...v1.2.1-dev.1) (2026-12-16)
 
 ### 🐛 Bug Fixes
