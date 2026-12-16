@@ -1,3 +1,9 @@
+## [1.2.1-dev.1](https://github.com/trustosas/morphe-patches/compare/v1.2.0...v1.2.1-dev.1) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* make Niagara show WeatherMaster's current temperature ([827964c](https://github.com/trustosas/morphe-patches/commit/827964c96ef721b34b6ff56c156fd78e0e2ee22b))
+
 ## [1.2.0](https://github.com/trustosas/morphe-patches/compare/v1.1.0...v1.2.0) (2026-12-12)
 
 ### ✨ New Features
