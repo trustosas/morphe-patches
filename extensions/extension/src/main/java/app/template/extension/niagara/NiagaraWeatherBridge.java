@@ -63,7 +63,6 @@ public final class NiagaraWeatherBridge {
             for (String packageName : BridgeConstants.WEATHERMASTER_PACKAGES) {
                 String json = pullFrom(app, packageName);
                 if (json != null && !json.isEmpty()) {
-                    Log.i(TAG, "pulled from " + packageName + ": " + describe(json));
                     lastGood = json;
                     lastGoodAt = System.currentTimeMillis();
                     return json;
@@ -75,23 +74,11 @@ public final class NiagaraWeatherBridge {
         return reuse();
     }
 
-    private static String describe(String json) {
-        try {
-            org.json.JSONObject current = new org.json.JSONObject(json)
-                .getJSONObject("forecast").getJSONObject("current");
-            return "current dt=" + current.getLong("dt") + " temp=" + current.getDouble("temp");
-        } catch (Exception e) {
-            return json.length() + " bytes";
-        }
-    }
-
     private static String reuse() {
         String cached = lastGood;
         if (cached != null && System.currentTimeMillis() - lastGoodAt < REUSE_MAX_AGE_MS) {
-            Log.w(TAG, "pull failed, reusing the last payload");
             return cached;
         }
-        Log.w(TAG, "pull failed and nothing to reuse");
         return null;
     }
 
@@ -153,7 +140,6 @@ public final class NiagaraWeatherBridge {
         try {
             Object repo = repository.get();
             if (repo instanceof WeatherRepositoryBridge) {
-                Log.i(TAG, "refresh requested");
                 ((WeatherRepositoryBridge) repo).patch_refreshNow();
             } else {
                 // Niagara has not created its weather repository in this process yet. It pulls

@@ -6,7 +6,6 @@ import android.content.pm.PackageManager;
 import android.os.Binder;
 import android.os.IBinder;
 import android.os.Process;
-import android.util.Log;
 
 import app.template.extension.bridge.BridgeConstants;
 import app.template.extension.bridge.IWeatherBridge;
@@ -27,10 +26,7 @@ public class WeatherBridgeService extends Service {
         @Override
         public String getWeatherJson() {
             enforceCaller();
-            String payload = WeatherMasterBridge.readPayload(WeatherBridgeService.this);
-            Log.i("WeatherBridge", "served payload to caller uid " + Binder.getCallingUid()
-                + ": " + (payload == null ? "none" : payload.length() + " bytes"));
-            return payload;
+            return WeatherMasterBridge.readPayload(WeatherBridgeService.this);
         }
     };
 
