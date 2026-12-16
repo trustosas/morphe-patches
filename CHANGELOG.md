@@ -1,3 +1,9 @@
+## [1.3.0-dev.1](https://github.com/trustosas/morphe-patches/compare/v1.2.1-dev.2...v1.3.0-dev.1) (2026-12-16)
+
+### ✨ New Features
+
+* hold WeatherMaster's current temperature until its hour ends in Niagara ([bb03c01](https://github.com/trustosas/morphe-patches/commit/bb03c014ffb34c063aa3141d3ababb0f41a423e9))
+
 ## [1.2.1-dev.2](https://github.com/trustosas/morphe-patches/compare/v1.2.1-dev.1...v1.2.1-dev.2) (2026-12-16)
 
 ### 🐛 Bug Fixes
