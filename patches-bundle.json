@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-16T08:17:55",
-  "description": "## [1.2.1-dev.2](https://github.com/trustosas/morphe-patches/compare/v1.2.1-dev.1...v1.2.1-dev.2) (2026-12-16)\n\n### 🐛 Bug Fixes\n\n* log weather bridge activity and drop the redundant current-point insertion ([fe13272](https://github.com/trustosas/morphe-patches/commit/fe1327232e184b683301ea4a067130eb5b51391a))",
-  "download_url": "https://github.com/trustosas/morphe-patches/releases/download/v1.2.1-dev.2/patches-1.2.1-dev.2.mpp",
+  "created_at": "2026-12-16T11:56:58",
+  "description": "## [1.3.0-dev.1](https://github.com/trustosas/morphe-patches/compare/v1.2.1-dev.2...v1.3.0-dev.1) (2026-12-16)\n\n### ✨ New Features\n\n* hold WeatherMaster's current temperature until its hour ends in Niagara ([bb03c01](https://github.com/trustosas/morphe-patches/commit/bb03c014ffb34c063aa3141d3ababb0f41a423e9))",
+  "download_url": "https://github.com/trustosas/morphe-patches/releases/download/v1.3.0-dev.1/patches-1.3.0-dev.1.mpp",
   "signature_download_url": "",
-  "version": "1.2.1-dev.2"
+  "version": "1.3.0-dev.1"
 }
