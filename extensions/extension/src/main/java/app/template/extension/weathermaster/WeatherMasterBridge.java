@@ -45,6 +45,7 @@ public final class WeatherMasterBridge {
         if (context == null || weather == null) {
             return;
         }
+        Log.i(TAG, "weather hook fired");
         final Context app = context.getApplicationContext() != null
             ? context.getApplicationContext() : context;
         try {
@@ -58,6 +59,7 @@ public final class WeatherMasterBridge {
         try {
             long now = System.currentTimeMillis();
             if (now - lastBroadcastAt < DEBOUNCE_MS) {
+                Log.i(TAG, "skipped duplicate call");
                 return;
             }
             String json = WeatherPayloadBuilder.build(context, weather);
@@ -73,6 +75,8 @@ public final class WeatherMasterBridge {
                 .setPackage(BridgeConstants.NIAGARA_PACKAGE)
                 .addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
             context.sendBroadcast(intent);
+            Log.i(TAG, "payload stored (" + json.length() + " bytes), broadcast sent to "
+                + BridgeConstants.NIAGARA_PACKAGE);
         } catch (Throwable t) {
             Log.e(TAG, "publish failed", t);
         }

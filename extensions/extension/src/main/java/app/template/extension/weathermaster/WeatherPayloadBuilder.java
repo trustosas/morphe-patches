@@ -59,7 +59,7 @@ final class WeatherPayloadBuilder {
                 number(call(current, "getWindSpeed")),
                 isDay(updatedMs, sun, zone)));
 
-        List<JSONObject> hourlyPoints = new ArrayList<>();
+        JSONArray hourlyJson = new JSONArray();
         List<Object> hours = new ArrayList<>();
         for (Object hour : hourlySource) {
             if (longOf(call(hour, "getTime"), 0L) >= updatedMs - HOUR_MS) {
@@ -77,7 +77,7 @@ final class WeatherPayloadBuilder {
                 continue;
             }
             Double pop = number(call(hour, "getPrecipitationProbability"));
-            hourlyPoints.add(new JSONObject()
+            hourlyJson.put(new JSONObject()
                 .put("dt", timeMs / 1000L)
                 .put("temp", round(temp))
                 .put("feels_like", round(temp))
@@ -87,29 +87,6 @@ final class WeatherPayloadBuilder {
                     call(hour, "getWeatherCondition"),
                     number(call(hour, "getWindSpeed")),
                     isDay(timeMs, sun, zone))));
-        }
-
-        // Niagara never reads "current" for the temperature it shows: it interpolates between
-        // the hourly points around the present moment. Put WeatherMaster's own reading into
-        // that series at its timestamp so both apps show the same temperature.
-        JSONObject currentPoint = new JSONObject(currentJson.toString());
-        double currentPop = 0.0;
-        for (JSONObject point : hourlyPoints) {
-            if (point.getLong("dt") <= updatedSeconds) {
-                currentPop = point.optDouble("pop", 0.0);
-            }
-        }
-        currentPoint.put("pop", currentPop);
-        for (java.util.Iterator<JSONObject> it = hourlyPoints.iterator(); it.hasNext(); ) {
-            if (it.next().getLong("dt") == updatedSeconds) {
-                it.remove();
-            }
-        }
-        hourlyPoints.add(currentPoint);
-        java.util.Collections.sort(hourlyPoints, (a, b) -> Long.compare(a.optLong("dt"), b.optLong("dt")));
-        JSONArray hourlyJson = new JSONArray();
-        for (JSONObject point : hourlyPoints) {
-            hourlyJson.put(point);
         }
 
         JSONArray dailyJson = new JSONArray();
