@@ -89,6 +89,38 @@ final class WeatherPayloadBuilder {
                     isDay(timeMs, sun, zone))));
         }
 
+        // Niagara adds the current reading to the hourly series itself, at its own timestamp,
+        // and blends from there toward the next hourly point. Add a copy of the reading just
+        // before that next point, so the reading stays flat until its hour is over and the
+        // hourly forecast takes over after that.
+        long boundary = 0L;
+        double holdPop = 0.0;
+        for (int i = 0; i < hourlyJson.length(); i++) {
+            JSONObject point = hourlyJson.getJSONObject(i);
+            if (point.getLong("dt") > updatedSeconds) {
+                boundary = point.getLong("dt");
+                break;
+            }
+            holdPop = point.optDouble("pop", 0.0);
+        }
+        if (boundary == 0L) {
+            boundary = (updatedSeconds / 3600L + 1L) * 3600L;
+        }
+        if (boundary - 1L > updatedSeconds) {
+            List<JSONObject> points = new ArrayList<>();
+            for (int i = 0; i < hourlyJson.length(); i++) {
+                points.add(hourlyJson.getJSONObject(i));
+            }
+            points.add(new JSONObject(currentJson.toString())
+                .put("dt", boundary - 1L)
+                .put("pop", holdPop));
+            java.util.Collections.sort(points, (a, b) -> Long.compare(a.optLong("dt"), b.optLong("dt")));
+            hourlyJson = new JSONArray();
+            for (JSONObject point : points) {
+                hourlyJson.put(point);
+            }
+        }
+
         JSONArray dailyJson = new JSONArray();
         for (int i = 0; i < dailySource.size() && i < MAX_DAILY; i++) {
             Object day = dailySource.get(i);
