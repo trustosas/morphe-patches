@@ -23,7 +23,8 @@ public class WeatherUpdateReceiver extends BroadcastReceiver {
                 return;
             }
         }
-        NiagaraWeatherBridge.requestRefresh();
+        final PendingResult pending = goAsync();
+        NiagaraWeatherBridge.onWeatherBroadcast(context, pending::finish);
     }
 
     private static boolean isWeatherMaster(String packageName) {
