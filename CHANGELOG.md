@@ -1,3 +1,9 @@
+## [1.3.0-dev.4](https://github.com/trustosas/morphe-patches/compare/v1.3.0-dev.3...v1.3.0-dev.4) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* pull the new weather before refreshing when WeatherMaster broadcasts ([b815b99](https://github.com/trustosas/morphe-patches/commit/b815b9932acffe4b94bd512e35ba434c25fdbf5b))
+
 ## [1.3.0-dev.3](https://github.com/trustosas/morphe-patches/compare/v1.3.0-dev.2...v1.3.0-dev.3) (2026-12-17)
 
 ### 🐛 Bug Fixes
