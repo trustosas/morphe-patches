@@ -180,6 +180,30 @@ public final class NiagaraWeatherBridge {
         }
     }
 
+    /**
+     * WeatherMaster says it has new data. Pull it first, in the background, and only then run
+     * Niagara's refresh, so that the refresh, wherever it runs, already finds the new data.
+     * {@code done} is called when finished.
+     */
+    public static void onWeatherBroadcast(Context context, final Runnable done) {
+        final Context app = context.getApplicationContext() != null
+            ? context.getApplicationContext() : context;
+        BACKGROUND.execute(() -> {
+            try {
+                pullBlocking(app);
+            } catch (Throwable t) {
+                Log.e(TAG, "pull after broadcast failed", t);
+            } finally {
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    requestRefresh();
+                    if (done != null) {
+                        done.run();
+                    }
+                });
+            }
+        });
+    }
+
     /** Runs Niagara's refresh, which pulls through {@link #pull(Context)}. */
     public static void requestRefresh() {
         try {
