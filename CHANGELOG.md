@@ -1,3 +1,9 @@
+## [1.3.0-dev.3](https://github.com/trustosas/morphe-patches/compare/v1.3.0-dev.2...v1.3.0-dev.3) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* pull from WeatherMaster without blocking when Niagara fetches on the main thread ([f77fd34](https://github.com/trustosas/morphe-patches/commit/f77fd3487a2113c1e4164f8f5b9a3c5b66243292))
+
 ## [1.3.0-dev.2](https://github.com/trustosas/morphe-patches/compare/v1.3.0-dev.1...v1.3.0-dev.2) (2026-12-17)
 
 ### 🐛 Bug Fixes
