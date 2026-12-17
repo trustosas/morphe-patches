@@ -1,3 +1,17 @@
+## [1.3.0](https://github.com/trustosas/morphe-patches/compare/v1.2.0...v1.3.0) (2026-12-17)
+
+### ✨ New Features
+
+* hold WeatherMaster's current temperature until its hour ends in Niagara ([bb03c01](https://github.com/trustosas/morphe-patches/commit/bb03c014ffb34c063aa3141d3ababb0f41a423e9))
+
+### 🐛 Bug Fixes
+
+* hold the current temperature without adding a visible hourly point ([f7b306c](https://github.com/trustosas/morphe-patches/commit/f7b306c44327ed694ac1a68ea36c695c7846f5b4))
+* log weather bridge activity and drop the redundant current-point insertion ([fe13272](https://github.com/trustosas/morphe-patches/commit/fe1327232e184b683301ea4a067130eb5b51391a))
+* make Niagara show WeatherMaster's current temperature ([827964c](https://github.com/trustosas/morphe-patches/commit/827964c96ef721b34b6ff56c156fd78e0e2ee22b))
+* pull from WeatherMaster without blocking when Niagara fetches on the main thread ([f77fd34](https://github.com/trustosas/morphe-patches/commit/f77fd3487a2113c1e4164f8f5b9a3c5b66243292))
+* pull the new weather before refreshing when WeatherMaster broadcasts ([b815b99](https://github.com/trustosas/morphe-patches/commit/b815b9932acffe4b94bd512e35ba434c25fdbf5b))
+
 ## [1.3.0-dev.4](https://github.com/trustosas/morphe-patches/compare/v1.3.0-dev.3...v1.3.0-dev.4) (2026-12-17)
 
 ### 🐛 Bug Fixes
