@@ -4,6 +4,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.util.Log;
@@ -13,6 +14,9 @@ import app.template.extension.bridge.IWeatherBridge;
 
 import java.lang.ref.WeakReference;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -32,6 +36,14 @@ public final class NiagaraWeatherBridge {
     /** A reused payload is dropped after this long, so a removed WeatherMaster stops showing old data. */
     private static final long REUSE_MAX_AGE_MS = 3L * 60L * 60L * 1000L;
 
+    private static final long REFRESH_AGAIN_DELAY_MS = 1_500L;
+    private static final AtomicBoolean pulling = new AtomicBoolean();
+    private static final ExecutorService BACKGROUND = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "weather-bridge-pull");
+        thread.setDaemon(true);
+        return thread;
+    });
+
     private static volatile WeakReference<Object> repository = new WeakReference<>(null);
     private static volatile String lastGood;
     private static volatile long lastGoodAt;
@@ -47,31 +59,64 @@ public final class NiagaraWeatherBridge {
     /**
      * Pulls the forecast from WeatherMaster. Returns null when none is available, which the
      * patched call site turns into Niagara's own "no weather data" error. Never throws.
+     *
+     * Niagara's fetch is a suspending call and can run on the main thread, where waiting for
+     * the service would deadlock (its callbacks arrive on the main thread). There the last
+     * payload is returned at once, the pull runs in the background, and Niagara is asked to
+     * refresh again when it brings something new.
      */
     public static String pull(Context context) {
         try {
             if (context == null) {
                 return reuse();
             }
-            if (Looper.myLooper() == Looper.getMainLooper()) {
-                // Service callbacks arrive on the main thread, so waiting here would deadlock.
-                Log.w(TAG, "pull called on the main thread, reusing the last payload");
-                return reuse();
-            }
             Context app = context.getApplicationContext() != null
                 ? context.getApplicationContext() : context;
-            for (String packageName : BridgeConstants.WEATHERMASTER_PACKAGES) {
-                String json = pullFrom(app, packageName);
-                if (json != null && !json.isEmpty()) {
-                    lastGood = json;
-                    lastGoodAt = System.currentTimeMillis();
-                    return json;
-                }
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                pullInBackground(app);
+                return reuse();
+            }
+            String json = pullBlocking(app);
+            if (json != null) {
+                return json;
             }
         } catch (Throwable t) {
             Log.e(TAG, "pull failed", t);
         }
         return reuse();
+    }
+
+    private static String pullBlocking(Context app) {
+        for (String packageName : BridgeConstants.WEATHERMASTER_PACKAGES) {
+            String json = pullFrom(app, packageName);
+            if (json != null && !json.isEmpty()) {
+                lastGood = json;
+                lastGoodAt = System.currentTimeMillis();
+                return json;
+            }
+        }
+        return null;
+    }
+
+    private static void pullInBackground(final Context app) {
+        if (!pulling.compareAndSet(false, true)) {
+            return;
+        }
+        BACKGROUND.execute(() -> {
+            try {
+                String before = lastGood;
+                String after = pullBlocking(app);
+                if (after != null && !after.equals(before)) {
+                    // Give the refresh that is running now time to finish, it blocks another one.
+                    new Handler(Looper.getMainLooper())
+                        .postDelayed(NiagaraWeatherBridge::requestRefresh, REFRESH_AGAIN_DELAY_MS);
+                }
+            } catch (Throwable t) {
+                Log.e(TAG, "background pull failed", t);
+            } finally {
+                pulling.set(false);
+            }
+        });
     }
 
     private static String reuse() {
