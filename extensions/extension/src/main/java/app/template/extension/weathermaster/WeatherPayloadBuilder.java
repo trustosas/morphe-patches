@@ -89,36 +89,47 @@ final class WeatherPayloadBuilder {
                     isDay(timeMs, sun, zone))));
         }
 
-        // Niagara adds the current reading to the hourly series itself, at its own timestamp,
-        // and blends from there toward the next hourly point. Add a copy of the reading just
-        // before that next point, so the reading stays flat until its hour is over and the
-        // hourly forecast takes over after that.
+        // Niagara builds its temperature curve from the current reading plus the hourly points,
+        // blending between the two points around "now", and its agenda strip lists every future
+        // hourly point. To hold the current reading flat until its hour is over without adding a
+        // visible point: give the hourly slot of the current hour (already in the past, so the
+        // strip skips it) the current reading, and place the current reading itself at the very
+        // end of that hour. Between the two the curve is flat, and the next hour's forecast
+        // takes over from there.
         long boundary = 0L;
-        double holdPop = 0.0;
+        int slotIndex = -1;
         for (int i = 0; i < hourlyJson.length(); i++) {
-            JSONObject point = hourlyJson.getJSONObject(i);
-            if (point.getLong("dt") > updatedSeconds) {
-                boundary = point.getLong("dt");
+            long dt = hourlyJson.getJSONObject(i).getLong("dt");
+            if (dt > updatedSeconds) {
+                boundary = dt;
                 break;
             }
-            holdPop = point.optDouble("pop", 0.0);
+            slotIndex = i;
         }
         if (boundary == 0L) {
             boundary = (updatedSeconds / 3600L + 1L) * 3600L;
         }
         if (boundary - 1L > updatedSeconds) {
-            List<JSONObject> points = new ArrayList<>();
-            for (int i = 0; i < hourlyJson.length(); i++) {
-                points.add(hourlyJson.getJSONObject(i));
+            if (slotIndex >= 0) {
+                hourlyJson.getJSONObject(slotIndex)
+                    .put("temp", currentJson.get("temp"))
+                    .put("feels_like", currentJson.get("feels_like"))
+                    .put("weather", currentJson.get("weather"));
+            } else {
+                // No hourly slot for the current hour in the data: create one.
+                List<JSONObject> points = new ArrayList<>();
+                points.add(new JSONObject(currentJson.toString())
+                    .put("dt", boundary - 3600L)
+                    .put("pop", 0.0));
+                for (int i = 0; i < hourlyJson.length(); i++) {
+                    points.add(hourlyJson.getJSONObject(i));
+                }
+                hourlyJson = new JSONArray();
+                for (JSONObject point : points) {
+                    hourlyJson.put(point);
+                }
             }
-            points.add(new JSONObject(currentJson.toString())
-                .put("dt", boundary - 1L)
-                .put("pop", holdPop));
-            java.util.Collections.sort(points, (a, b) -> Long.compare(a.optLong("dt"), b.optLong("dt")));
-            hourlyJson = new JSONArray();
-            for (JSONObject point : points) {
-                hourlyJson.put(point);
-            }
+            currentJson.put("dt", boundary - 1L);
         }
 
         JSONArray dailyJson = new JSONArray();
