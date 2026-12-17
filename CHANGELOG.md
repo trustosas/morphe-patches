@@ -1,3 +1,9 @@
+## [1.3.0-dev.2](https://github.com/trustosas/morphe-patches/compare/v1.3.0-dev.1...v1.3.0-dev.2) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* hold the current temperature without adding a visible hourly point ([f7b306c](https://github.com/trustosas/morphe-patches/commit/f7b306c44327ed694ac1a68ea36c695c7846f5b4))
+
 ## [1.3.0-dev.1](https://github.com/trustosas/morphe-patches/compare/v1.2.1-dev.2...v1.3.0-dev.1) (2026-12-16)
 
 ### ✨ New Features
