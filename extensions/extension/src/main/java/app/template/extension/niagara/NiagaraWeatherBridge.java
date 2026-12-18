@@ -181,27 +181,49 @@ public final class NiagaraWeatherBridge {
     }
 
     /**
-     * WeatherMaster says it has new data. Pull it first, in the background, and only then run
-     * Niagara's refresh, so that the refresh, wherever it runs, already finds the new data.
-     * {@code done} is called when finished.
+     * WeatherMaster says it has new data. Pull it in the background, then hand it to Niagara
+     * on the main thread the way Niagara's own fetch does, which stores it and redraws the
+     * home screen and agenda. {@code done} is called when finished.
      */
     public static void onWeatherBroadcast(Context context, final Runnable done) {
         final Context app = context.getApplicationContext() != null
             ? context.getApplicationContext() : context;
         BACKGROUND.execute(() -> {
+            final String json;
+            String pulled = null;
             try {
-                pullBlocking(app);
+                pulled = pullBlocking(app);
             } catch (Throwable t) {
                 Log.e(TAG, "pull after broadcast failed", t);
-            } finally {
-                new Handler(Looper.getMainLooper()).post(() -> {
-                    requestRefresh();
+            }
+            json = pulled;
+            new Handler(Looper.getMainLooper()).post(() -> {
+                try {
+                    if (json != null) {
+                        applyWeather(json);
+                    }
+                } finally {
                     if (done != null) {
                         done.run();
                     }
-                });
-            }
+                }
+            });
         });
+    }
+
+    /** Stores the payload in Niagara and redraws, or falls back to a normal refresh. */
+    private static void applyWeather(String json) {
+        try {
+            Object repo = repository.get();
+            if (repo instanceof WeatherRepositoryBridge) {
+                ((WeatherRepositoryBridge) repo).patch_applyWeather(json);
+                return;
+            }
+            Log.i(TAG, "weather repository not ready, nothing to update");
+        } catch (Throwable t) {
+            Log.e(TAG, "could not apply weather, refreshing instead", t);
+            requestRefresh();
+        }
     }
 
     /** Runs Niagara's refresh, which pulls through {@link #pull(Context)}. */
