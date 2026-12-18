@@ -1,3 +1,9 @@
+## [1.3.1-dev.3](https://github.com/trustosas/morphe-patches/compare/v1.3.1-dev.2...v1.3.1-dev.3) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* write the bridge diagnostics to a file the shell can read ([3a1cd3f](https://github.com/trustosas/morphe-patches/commit/3a1cd3f2284aad42e6fb78edd8954576ac1ee0c8))
+
 ## [1.3.1-dev.2](https://github.com/trustosas/morphe-patches/compare/v1.3.1-dev.1...v1.3.1-dev.2) (2026-12-18)
 
 ### 🐛 Bug Fixes
