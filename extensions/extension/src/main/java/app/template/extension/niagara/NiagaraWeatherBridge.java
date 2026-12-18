@@ -1,5 +1,6 @@
 package app.template.extension.niagara;
 
+import app.template.extension.bridge.BridgeLog;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -7,7 +8,7 @@ import android.content.ServiceConnection;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
-import android.util.Log;
+
 
 import app.template.extension.bridge.BridgeConstants;
 import app.template.extension.bridge.IWeatherBridge;
@@ -54,6 +55,7 @@ public final class NiagaraWeatherBridge {
 
     /** Called at the end of the weather repository constructor. */
     public static void onRepositoryCreated(Object repo) {
+        BridgeLog.log("weather repository created");
         repository = new WeakReference<>(repo);
     }
 
@@ -67,6 +69,7 @@ public final class NiagaraWeatherBridge {
      * refresh again when it brings something new.
      */
     public static String pull(Context context) {
+        BridgeLog.init(context);
         try {
             if (context == null) {
                 return reuse();
@@ -74,17 +77,17 @@ public final class NiagaraWeatherBridge {
             Context app = context.getApplicationContext() != null
                 ? context.getApplicationContext() : context;
             if (Looper.myLooper() == Looper.getMainLooper()) {
-                Log.i(TAG, "fetch hook ran on the main thread");
+                BridgeLog.log("fetch hook ran on the main thread");
                 pullInBackground(app);
                 return reuse();
             }
-            Log.i(TAG, "fetch hook ran off the main thread");
+            BridgeLog.log("fetch hook ran off the main thread");
             String json = pullBlocking(app);
             if (json != null) {
                 return json;
             }
         } catch (Throwable t) {
-            Log.e(TAG, "pull failed", t);
+            BridgeLog.log("pull failed", t);
         }
         return reuse();
     }
@@ -92,7 +95,7 @@ public final class NiagaraWeatherBridge {
     private static String pullBlocking(Context app) {
         for (String packageName : BridgeConstants.WEATHERMASTER_PACKAGES) {
             String json = pullFrom(app, packageName);
-            Log.i(TAG, "pull from " + packageName + ": "
+            BridgeLog.log("pull from " + packageName + ": "
                 + (json == null ? "nothing" : WeatherMasterBridge.describe(json)));
             if (json != null && !json.isEmpty()) {
                 lastGood = json;
@@ -117,7 +120,7 @@ public final class NiagaraWeatherBridge {
                         .postDelayed(NiagaraWeatherBridge::requestRefresh, REFRESH_AGAIN_DELAY_MS);
                 }
             } catch (Throwable t) {
-                Log.e(TAG, "background pull failed", t);
+                BridgeLog.log("background pull failed", t);
             } finally {
                 pulling.set(false);
             }
@@ -199,7 +202,7 @@ public final class NiagaraWeatherBridge {
                 return null;
             }
             if (!connected.await(BIND_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
-                Log.w(TAG, "timed out binding to " + packageName);
+                BridgeLog.log("timed out binding to " + packageName);
                 return null;
             }
             IWeatherBridge bridge = holder[0];
@@ -208,7 +211,7 @@ public final class NiagaraWeatherBridge {
             Thread.currentThread().interrupt();
             return null;
         } catch (Exception e) {
-            Log.w(TAG, "could not read from " + packageName, e);
+            BridgeLog.log("could not read from " + packageName, e);
             return null;
         } finally {
             try {
@@ -225,6 +228,7 @@ public final class NiagaraWeatherBridge {
      * home screen and agenda. {@code done} is called when finished.
      */
     public static void onWeatherBroadcast(Context context, final Runnable done) {
+        BridgeLog.init(context);
         final Context app = context.getApplicationContext() != null
             ? context.getApplicationContext() : context;
         BACKGROUND.execute(() -> {
@@ -233,7 +237,7 @@ public final class NiagaraWeatherBridge {
             try {
                 pulled = pullBlocking(app);
             } catch (Throwable t) {
-                Log.e(TAG, "pull after broadcast failed", t);
+                BridgeLog.log("pull after broadcast failed", t);
             }
             json = pulled;
             new Handler(Looper.getMainLooper()).post(() -> {
@@ -256,12 +260,12 @@ public final class NiagaraWeatherBridge {
             Object repo = repository.get();
             if (repo instanceof WeatherRepositoryBridge) {
                 ((WeatherRepositoryBridge) repo).patch_applyWeather(json);
-                Log.i(TAG, "applied; Niagara now holds: " + describeNow(repo));
+                BridgeLog.log("applied; Niagara now holds: " + describeNow(repo));
                 return;
             }
-            Log.i(TAG, "weather repository not ready, nothing to update");
+            BridgeLog.log("weather repository not ready, nothing to update");
         } catch (Throwable t) {
-            Log.e(TAG, "could not apply weather, refreshing instead", t);
+            BridgeLog.log("could not apply weather, refreshing instead", t);
             requestRefresh();
         }
     }
@@ -271,15 +275,15 @@ public final class NiagaraWeatherBridge {
         try {
             Object repo = repository.get();
             if (repo instanceof WeatherRepositoryBridge) {
-                Log.i(TAG, "refresh requested");
+                BridgeLog.log("refresh requested");
                 ((WeatherRepositoryBridge) repo).patch_refreshNow();
             } else {
                 // Niagara has not created its weather repository in this process yet. It pulls
                 // when it does, so there is nothing to refresh.
-                Log.i(TAG, "weather repository not ready, refresh skipped");
+                BridgeLog.log("weather repository not ready, refresh skipped");
             }
         } catch (Throwable t) {
-            Log.e(TAG, "refresh request failed", t);
+            BridgeLog.log("refresh request failed", t);
         }
     }
 }

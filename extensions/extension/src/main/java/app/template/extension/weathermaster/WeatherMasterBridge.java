@@ -1,8 +1,9 @@
 package app.template.extension.weathermaster;
 
+import app.template.extension.bridge.BridgeLog;
 import android.content.Context;
 import android.content.Intent;
-import android.util.Log;
+
 
 import app.template.extension.bridge.BridgeConstants;
 
@@ -42,16 +43,18 @@ public final class WeatherMasterBridge {
 
     /** Called by the patched app. Never throws and never blocks the caller. */
     public static void onWeatherUpdated(Context context, Object weather) {
+        BridgeLog.init(context);
         if (context == null || weather == null) {
+            BridgeLog.log("hook called with " + (context == null ? "no context" : "no weather"));
             return;
         }
-        Log.i(TAG, "weather hook fired");
+        BridgeLog.log("weather hook fired");
         final Context app = context.getApplicationContext() != null
             ? context.getApplicationContext() : context;
         try {
             EXECUTOR.execute(() -> publish(app, weather));
         } catch (Throwable t) {
-            Log.e(TAG, "could not schedule publish", t);
+            BridgeLog.log("could not schedule publish", t);
         }
     }
 
@@ -59,12 +62,12 @@ public final class WeatherMasterBridge {
         try {
             long now = System.currentTimeMillis();
             if (now - lastBroadcastAt < DEBOUNCE_MS) {
-                Log.i(TAG, "skipped duplicate call");
+                BridgeLog.log("skipped duplicate call");
                 return;
             }
             String json = WeatherPayloadBuilder.build(context, weather);
             if (json == null) {
-                Log.w(TAG, "weather has no usable data, nothing published");
+                BridgeLog.log("weather has no usable data, nothing published");
                 return;
             }
             latest = json;
@@ -75,9 +78,9 @@ public final class WeatherMasterBridge {
                 .setPackage(BridgeConstants.NIAGARA_PACKAGE)
                 .addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
             context.sendBroadcast(intent);
-            Log.i(TAG, "published " + describe(json) + ", broadcast sent");
+            BridgeLog.log("published " + describe(json) + ", broadcast sent");
         } catch (Throwable t) {
-            Log.e(TAG, "publish failed", t);
+            BridgeLog.log("publish failed", t);
         }
     }
 
@@ -121,7 +124,7 @@ public final class WeatherMasterBridge {
                 return latest;
             }
         } catch (Throwable t) {
-            Log.e(TAG, "could not read stored payload", t);
+            BridgeLog.log("could not read stored payload", t);
             return null;
         }
     }

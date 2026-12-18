@@ -1,10 +1,11 @@
 package app.template.extension.niagara;
 
+import app.template.extension.bridge.BridgeLog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
-import android.util.Log;
+
 
 import app.template.extension.bridge.BridgeConstants;
 
@@ -13,10 +14,11 @@ public class WeatherUpdateReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
+        BridgeLog.init(context);
         if (intent == null || !BridgeConstants.ACTION_WEATHER_UPDATED.equals(intent.getAction())) {
             return;
         }
-        Log.i("WeatherBridge", "broadcast received");
+        BridgeLog.log("broadcast received");
         // The broadcast carries no data and the pull is verified by WeatherMaster's service,
         // so a spoofed sender can at most cause one refresh. Where the sender is known, check it.
         if (Build.VERSION.SDK_INT >= 34) {
