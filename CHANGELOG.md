@@ -1,3 +1,9 @@
+## [1.4.0-dev.2](https://github.com/trustosas/morphe-patches/compare/v1.4.0-dev.1...v1.4.0-dev.2) (2026-12-18)
+
+### ✨ New Features
+
+* Niagara refreshes stale weather by itself ([76d704b](https://github.com/trustosas/morphe-patches/commit/76d704b56c5ca3bafa53155360c55b26558ce414))
+
 ## [1.4.0-dev.1](https://github.com/trustosas/morphe-patches/compare/v1.3.1...v1.4.0-dev.1) (2026-12-18)
 
 ### ✨ New Features
