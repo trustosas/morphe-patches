@@ -1,3 +1,13 @@
+## [1.3.1](https://github.com/trustosas/morphe-patches/compare/v1.3.0...v1.3.1) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* hand pushed weather to Niagara's store so it redraws immediately ([88985d4](https://github.com/trustosas/morphe-patches/commit/88985d45a43c75b81c82fd0e4ecd63af4c48a790))
+* keep Niagara's weather repository strongly referenced for pushed updates ([151130b](https://github.com/trustosas/morphe-patches/commit/151130b988f3b6eee6be0dc294e1c23876cd51bc))
+* register Niagara's weather repository where this is still valid ([609faf1](https://github.com/trustosas/morphe-patches/commit/609faf16a5b1f2b3508516498d2f5b3a558d1572))
+* temporary diagnostics for the Niagara now-weather update ([087f302](https://github.com/trustosas/morphe-patches/commit/087f302f1d4474cf987665c2b2083311b07eda2e))
+* write the bridge diagnostics to a file the shell can read ([3a1cd3f](https://github.com/trustosas/morphe-patches/commit/3a1cd3f2284aad42e6fb78edd8954576ac1ee0c8))
+
 ## [1.3.1-dev.5](https://github.com/trustosas/morphe-patches/compare/v1.3.1-dev.4...v1.3.1-dev.5) (2026-12-18)
 
 ### 🐛 Bug Fixes
