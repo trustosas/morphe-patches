@@ -8,7 +8,6 @@ import android.os.IBinder;
 import android.os.Process;
 
 import app.template.extension.bridge.BridgeConstants;
-import app.template.extension.bridge.BridgeLog;
 import app.template.extension.bridge.IWeatherBridge;
 
 /**
@@ -27,17 +26,12 @@ public class WeatherBridgeService extends Service {
         @Override
         public String getWeatherJson() {
             enforceCaller();
-            String payload = WeatherMasterBridge.readPayload(WeatherBridgeService.this);
-            BridgeLog.log("served payload to uid " + Binder.getCallingUid() + ": "
-                + (payload == null ? "none" : WeatherMasterBridge.describe(payload)));
-            return payload;
+            return WeatherMasterBridge.readPayload(WeatherBridgeService.this);
         }
     };
 
     @Override
     public IBinder onBind(Intent intent) {
-        BridgeLog.init(this);
-        BridgeLog.log("service bound");
         return binder;
     }
 

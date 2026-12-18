@@ -1,8 +1,8 @@
 package app.template.extension.weathermaster;
 
-import app.template.extension.bridge.BridgeLog;
 import android.content.Context;
 import android.content.Intent;
+import android.util.Log;
 
 
 import app.template.extension.bridge.BridgeConstants;
@@ -43,18 +43,15 @@ public final class WeatherMasterBridge {
 
     /** Called by the patched app. Never throws and never blocks the caller. */
     public static void onWeatherUpdated(Context context, Object weather) {
-        BridgeLog.init(context);
         if (context == null || weather == null) {
-            BridgeLog.log("hook called with " + (context == null ? "no context" : "no weather"));
             return;
         }
-        BridgeLog.log("weather hook fired");
         final Context app = context.getApplicationContext() != null
             ? context.getApplicationContext() : context;
         try {
             EXECUTOR.execute(() -> publish(app, weather));
         } catch (Throwable t) {
-            BridgeLog.log("could not schedule publish", t);
+            Log.e(TAG, "could not schedule publish", t);
         }
     }
 
@@ -62,12 +59,11 @@ public final class WeatherMasterBridge {
         try {
             long now = System.currentTimeMillis();
             if (now - lastBroadcastAt < DEBOUNCE_MS) {
-                BridgeLog.log("skipped duplicate call");
                 return;
             }
             String json = WeatherPayloadBuilder.build(context, weather);
             if (json == null) {
-                BridgeLog.log("weather has no usable data, nothing published");
+                Log.w(TAG, "weather has no usable data, nothing published");
                 return;
             }
             latest = json;
@@ -78,27 +74,8 @@ public final class WeatherMasterBridge {
                 .setPackage(BridgeConstants.NIAGARA_PACKAGE)
                 .addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
             context.sendBroadcast(intent);
-            BridgeLog.log("published " + describe(json) + ", broadcast sent");
         } catch (Throwable t) {
-            BridgeLog.log("publish failed", t);
-        }
-    }
-
-    /** TEMPORARY diagnostics: what is in the payload. */
-    public static String describe(String json) {
-        try {
-            org.json.JSONObject root = new org.json.JSONObject(json);
-            org.json.JSONObject current = root.getJSONObject("forecast").getJSONObject("current");
-            org.json.JSONArray hourly = root.getJSONObject("forecast").getJSONArray("hourly");
-            StringBuilder sb = new StringBuilder("current dt=").append(current.getLong("dt"))
-                .append(" temp=").append(current.getDouble("temp")).append(" hourly=[");
-            for (int i = 0; i < hourly.length() && i < 3; i++) {
-                sb.append(hourly.getJSONObject(i).getLong("dt")).append(':')
-                    .append(hourly.getJSONObject(i).getDouble("temp")).append(' ');
-            }
-            return sb.append("] now=").append(System.currentTimeMillis() / 1000L).toString();
-        } catch (Exception e) {
-            return json.length() + " bytes";
+            Log.e(TAG, "publish failed", t);
         }
     }
 
@@ -124,7 +101,7 @@ public final class WeatherMasterBridge {
                 return latest;
             }
         } catch (Throwable t) {
-            BridgeLog.log("could not read stored payload", t);
+            Log.e(TAG, "could not read stored payload", t);
             return null;
         }
     }
