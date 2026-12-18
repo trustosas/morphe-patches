@@ -1,3 +1,9 @@
+## [1.3.1-dev.4](https://github.com/trustosas/morphe-patches/compare/v1.3.1-dev.3...v1.3.1-dev.4) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* keep Niagara's weather repository strongly referenced for pushed updates ([151130b](https://github.com/trustosas/morphe-patches/commit/151130b988f3b6eee6be0dc294e1c23876cd51bc))
+
 ## [1.3.1-dev.3](https://github.com/trustosas/morphe-patches/compare/v1.3.1-dev.2...v1.3.1-dev.3) (2026-12-18)
 
 ### 🐛 Bug Fixes
