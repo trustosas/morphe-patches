@@ -33,6 +33,8 @@ public final class NiagaraWeatherBridge {
 
     private static final String TAG = "WeatherBridge";
     private static final long BIND_TIMEOUT_MS = 15_000L;
+    /** WeatherMaster is asked to refresh when its data is older than this (its own web limit). */
+    private static final long REFRESH_AFTER_MS = 15L * 60L * 1000L;
     /** A reused payload is dropped after this long, so a removed WeatherMaster stops showing old data. */
     private static final long REUSE_MAX_AGE_MS = 3L * 60L * 60L * 1000L;
 
@@ -81,7 +83,7 @@ public final class NiagaraWeatherBridge {
                 pullInBackground(app);
                 return reuse();
             }
-            String json = pullBlocking(app);
+            String json = pullBlocking(app, true);
             if (json != null) {
                 return json;
             }
@@ -91,9 +93,14 @@ public final class NiagaraWeatherBridge {
         return reuse();
     }
 
-    private static String pullBlocking(Context app) {
+    /**
+     * @param refresh ask WeatherMaster to refresh stale data first. Only for pulls that Niagara
+     *     itself starts (agenda tap, its own refresh), never for pulls caused by WeatherMaster's
+     *     broadcast, or each publish would trigger another refresh.
+     */
+    private static String pullBlocking(Context app, boolean refresh) {
         for (String packageName : BridgeConstants.WEATHERMASTER_PACKAGES) {
-            String json = pullFrom(app, packageName);
+            String json = pullFrom(app, packageName, refresh);
             if (json != null && !json.isEmpty()) {
                 lastGood = json;
                 lastGoodAt = System.currentTimeMillis();
@@ -110,7 +117,7 @@ public final class NiagaraWeatherBridge {
         BACKGROUND.execute(() -> {
             try {
                 String before = lastGood;
-                String after = pullBlocking(app);
+                String after = pullBlocking(app, true);
                 if (after != null && !after.equals(before)) {
                     // Give the refresh that is running now time to finish, it blocks another one.
                     new Handler(Looper.getMainLooper())
@@ -132,7 +139,7 @@ public final class NiagaraWeatherBridge {
         return null;
     }
 
-    private static String pullFrom(Context context, String packageName) {
+    private static String pullFrom(Context context, String packageName, boolean refresh) {
         final CountDownLatch connected = new CountDownLatch(1);
         final IWeatherBridge[] holder = new IWeatherBridge[1];
         ServiceConnection connection = new ServiceConnection() {
@@ -169,7 +176,18 @@ public final class NiagaraWeatherBridge {
                 return null;
             }
             IWeatherBridge bridge = holder[0];
-            return bridge == null ? null : bridge.getWeatherJson();
+            if (bridge == null) {
+                return null;
+            }
+            if (refresh) {
+                try {
+                    return bridge.refreshAndGetWeatherJson(REFRESH_AFTER_MS);
+                } catch (Exception e) {
+                    // A WeatherMaster patched before protocol version 2: plain pull instead.
+                    Log.w(TAG, "refresh request not supported, pulling without it", e);
+                }
+            }
+            return bridge.getWeatherJson();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return null;
@@ -197,7 +215,7 @@ public final class NiagaraWeatherBridge {
             final String json;
             String pulled = null;
             try {
-                pulled = pullBlocking(app);
+                pulled = pullBlocking(app, false);
             } catch (Throwable t) {
                 Log.e(TAG, "pull after broadcast failed", t);
             }
