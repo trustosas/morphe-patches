@@ -77,15 +77,27 @@ val weatherMasterWeatherPatch = patch(
         val contextField = repository.fields.firstOrNull { it.type == CONTEXT }
             ?: throw PatchException("Context field not found on $repositoryType")
 
-        // Let the extension register the repository instance and run its refresh by name.
+        // Let the extension register the repository instance. In the constructor, `this` is
+        // only guaranteed to be in p0 right after the super constructor call: the optimizer
+        // reuses the register for other values before the constructor returns.
         repository.methods.filter { it.name == "<init>" }.forEach { constructor ->
-            val returnIndex = constructor.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
-            if (returnIndex < 0) throw PatchException("Repository constructor has no return")
+            val superCall = constructor.instructions.indexOfFirst {
+                it.opcode == Opcode.INVOKE_DIRECT &&
+                    it.getReference<MethodReference>()?.name == "<init>"
+            }
+            if (superCall < 0) throw PatchException("Repository constructor has no super call")
             constructor.addInstructions(
-                returnIndex,
+                superCall + 1,
                 "invoke-static { p0 }, $EXTENSION->onRepositoryCreated(Ljava/lang/Object;)V"
             )
         }
+
+        // The refresh method runs regularly and always has `this` in p0 on entry, so register
+        // the instance there too, in case the process created the repository before the hook.
+        WeatherRefreshFingerprint.method.addInstructions(
+            0,
+            "invoke-static { p0 }, $EXTENSION->onRepositoryCreated(Ljava/lang/Object;)V"
+        )
 
         // Redirect the fetch coroutine to the extension.
         val fetchMethod = WeatherFetchFingerprint.method

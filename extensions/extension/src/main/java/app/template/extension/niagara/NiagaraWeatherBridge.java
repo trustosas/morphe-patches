@@ -33,7 +33,7 @@ import java.util.concurrent.TimeUnit;
 public final class NiagaraWeatherBridge {
 
     private static final String TAG = "WeatherBridge";
-    private static final long BIND_TIMEOUT_MS = 6_000L;
+    private static final long BIND_TIMEOUT_MS = 15_000L;
     /** A reused payload is dropped after this long, so a removed WeatherMaster stops showing old data. */
     private static final long REUSE_MAX_AGE_MS = 3L * 60L * 60L * 1000L;
 
@@ -56,9 +56,13 @@ public final class NiagaraWeatherBridge {
 
     /** Called at the end of the weather repository constructor. */
     public static void onRepositoryCreated(Object repo) {
+        if (repo == repository) {
+            return;
+        }
         repository = repo;
-        BridgeLog.log("weather repository created, implements bridge="
-            + (repo instanceof WeatherRepositoryBridge));
+        BridgeLog.log("weather repository registered: "
+            + (repo == null ? "null" : repo.getClass().getName())
+            + ", implements bridge=" + (repo instanceof WeatherRepositoryBridge));
     }
 
     /**
