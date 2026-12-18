@@ -1,3 +1,9 @@
+## [1.3.1-dev.2](https://github.com/trustosas/morphe-patches/compare/v1.3.1-dev.1...v1.3.1-dev.2) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* temporary diagnostics for the Niagara now-weather update ([087f302](https://github.com/trustosas/morphe-patches/commit/087f302f1d4474cf987665c2b2083311b07eda2e))
+
 ## [1.3.1-dev.1](https://github.com/trustosas/morphe-patches/compare/v1.3.0...v1.3.1-dev.1) (2026-12-18)
 
 ### 🐛 Bug Fixes
