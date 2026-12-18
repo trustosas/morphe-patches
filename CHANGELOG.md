@@ -1,3 +1,9 @@
+## [1.3.1-dev.1](https://github.com/trustosas/morphe-patches/compare/v1.3.0...v1.3.1-dev.1) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* hand pushed weather to Niagara's store so it redraws immediately ([88985d4](https://github.com/trustosas/morphe-patches/commit/88985d45a43c75b81c82fd0e4ecd63af4c48a790))
+
 ## [1.3.0](https://github.com/trustosas/morphe-patches/compare/v1.2.0...v1.3.0) (2026-12-17)
 
 ### ✨ New Features
