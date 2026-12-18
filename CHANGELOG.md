@@ -1,3 +1,15 @@
+## [1.4.0-dev.2](https://github.com/trustosas/morphe-patches/compare/v1.4.0-dev.1...v1.4.0-dev.2) (2026-12-18)
+
+### ✨ New Features
+
+* Niagara refreshes stale weather by itself ([76d704b](https://github.com/trustosas/morphe-patches/commit/76d704b56c5ca3bafa53155360c55b26558ce414))
+
+## [1.4.0-dev.1](https://github.com/trustosas/morphe-patches/compare/v1.3.1...v1.4.0-dev.1) (2026-12-18)
+
+### ✨ New Features
+
+* refresh WeatherMaster from Niagara when its data is older than 15 minutes ([085102a](https://github.com/trustosas/morphe-patches/commit/085102a8a4e2beb4d1c08bb79a777c71e33430d4))
+
 ## [1.3.1](https://github.com/trustosas/morphe-patches/compare/v1.3.0...v1.3.1) (2026-12-18)
 
 ### 🐛 Bug Fixes
