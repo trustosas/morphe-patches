@@ -14,7 +14,6 @@ import app.template.extension.bridge.BridgeConstants;
 import app.template.extension.bridge.IWeatherBridge;
 import app.template.extension.weathermaster.WeatherMasterBridge;
 
-import java.lang.ref.WeakReference;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -46,7 +45,9 @@ public final class NiagaraWeatherBridge {
         return thread;
     });
 
-    private static volatile WeakReference<Object> repository = new WeakReference<>(null);
+    // Strong on purpose: a weak reference had been cleared by the time the broadcast arrived.
+    // Niagara keeps one weather repository for the life of the process, so nothing is leaked.
+    private static volatile Object repository;
     private static volatile String lastGood;
     private static volatile long lastGoodAt;
 
@@ -55,8 +56,9 @@ public final class NiagaraWeatherBridge {
 
     /** Called at the end of the weather repository constructor. */
     public static void onRepositoryCreated(Object repo) {
-        BridgeLog.log("weather repository created");
-        repository = new WeakReference<>(repo);
+        repository = repo;
+        BridgeLog.log("weather repository created, implements bridge="
+            + (repo instanceof WeatherRepositoryBridge));
     }
 
     /**
@@ -256,14 +258,21 @@ public final class NiagaraWeatherBridge {
 
     /** Stores the payload in Niagara and redraws, or falls back to a normal refresh. */
     private static void applyWeather(String json) {
+        Object repo = repository;
+        if (repo == null) {
+            BridgeLog.log("no weather repository registered, nothing to update");
+            return;
+        }
         try {
-            Object repo = repository.get();
             if (repo instanceof WeatherRepositoryBridge) {
                 ((WeatherRepositoryBridge) repo).patch_applyWeather(json);
-                BridgeLog.log("applied; Niagara now holds: " + describeNow(repo));
-                return;
+            } else {
+                java.lang.reflect.Method method =
+                    repo.getClass().getMethod("patch_applyWeather", String.class);
+                method.setAccessible(true);
+                method.invoke(repo, json);
             }
-            BridgeLog.log("weather repository not ready, nothing to update");
+            BridgeLog.log("applied; Niagara now holds: " + describeNow(repo));
         } catch (Throwable t) {
             BridgeLog.log("could not apply weather, refreshing instead", t);
             requestRefresh();
@@ -272,15 +281,19 @@ public final class NiagaraWeatherBridge {
 
     /** Runs Niagara's refresh, which pulls through {@link #pull(Context)}. */
     public static void requestRefresh() {
+        Object repo = repository;
+        if (repo == null) {
+            BridgeLog.log("no weather repository registered, refresh skipped");
+            return;
+        }
         try {
-            Object repo = repository.get();
+            BridgeLog.log("refresh requested");
             if (repo instanceof WeatherRepositoryBridge) {
-                BridgeLog.log("refresh requested");
                 ((WeatherRepositoryBridge) repo).patch_refreshNow();
             } else {
-                // Niagara has not created its weather repository in this process yet. It pulls
-                // when it does, so there is nothing to refresh.
-                BridgeLog.log("weather repository not ready, refresh skipped");
+                java.lang.reflect.Method method = repo.getClass().getMethod("patch_refreshNow");
+                method.setAccessible(true);
+                method.invoke(repo);
             }
         } catch (Throwable t) {
             BridgeLog.log("refresh request failed", t);
