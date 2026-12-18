@@ -77,30 +77,26 @@ val weatherMasterWeatherPatch = patch(
         val contextField = repository.fields.firstOrNull { it.type == CONTEXT }
             ?: throw PatchException("Context field not found on $repositoryType")
 
-        // Let the extension register the repository instance and run its refresh by name.
+        // Let the extension register the repository instance. In the constructor, `this` is
+        // only guaranteed to be in p0 right after the super constructor call: the optimizer
+        // reuses the register for other values before the constructor returns.
         repository.methods.filter { it.name == "<init>" }.forEach { constructor ->
-            val returnIndex = constructor.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
-            if (returnIndex < 0) throw PatchException("Repository constructor has no return")
+            val superCall = constructor.instructions.indexOfFirst {
+                it.opcode == Opcode.INVOKE_DIRECT &&
+                    it.getReference<MethodReference>()?.name == "<init>"
+            }
+            if (superCall < 0) throw PatchException("Repository constructor has no super call")
             constructor.addInstructions(
-                returnIndex,
+                superCall + 1,
                 "invoke-static { p0 }, $EXTENSION->onRepositoryCreated(Ljava/lang/Object;)V"
             )
         }
 
-        // WeatherMaster pushes: reset the "next refresh allowed" time and run Niagara's own
-        // refresh, which then fetches through the hook below.
-        repository.addPatchInterface(
-            REPOSITORY_INTERFACE,
-            "patch_refreshNow",
-            """
-                const-wide/16 v0, 0x0
-                iput-wide v0, p0, $repositoryType->${nextRefreshField.name}:J
-                invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
-                move-result-wide v0
-                const/4 v2, 0x1
-                invoke-virtual { p0, v2, v0, v1 }, $repositoryType->${refreshMethod.name}(ZJ)V
-                return-void
-            """
+        // The refresh method runs regularly and always has `this` in p0 on entry, so register
+        // the instance there too, in case the process created the repository before the hook.
+        WeatherRefreshFingerprint.method.addInstructions(
+            0,
+            "invoke-static { p0 }, $EXTENSION->onRepositoryCreated(Ljava/lang/Object;)V"
         )
 
         // Redirect the fetch coroutine to the extension.
@@ -123,6 +119,51 @@ val weatherMasterWeatherPatch = patch(
 
         // Fail early with a clear message if the exception Niagara throws for "no data" moved.
         classDefBy(NO_WEATHER_EXCEPTION)
+
+        // WeatherMaster pushes: reset the "next refresh allowed" time and run Niagara's own
+        // refresh, which then fetches through the hook below.
+        repository.addPatchInterface(
+            REPOSITORY_INTERFACE,
+            "patch_refreshNow",
+            """
+                const-wide/16 v0, 0x0
+                iput-wide v0, p0, $repositoryType->${nextRefreshField.name}:J
+                invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+                move-result-wide v0
+                const/4 v2, 0x1
+                invoke-virtual { p0, v2, v0, v1 }, $repositoryType->${refreshMethod.name}(ZJ)V
+                return-void
+            """
+        )
+
+        // The method that stores a fetched result: it takes the result object, records it,
+        // schedules the next refresh and tells the home screen and the agenda to redraw. It is
+        // the only (Object)V method of the repository that writes the next refresh time.
+        val store = repository.methods.firstOrNull { method ->
+            method.returnType == "V" &&
+                method.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/Object;") &&
+                method.implementation != null &&
+                method.instructions.any {
+                    it.opcode == Opcode.IPUT_WIDE &&
+                        it.getReference<FieldReference>()?.name == nextRefreshField.name
+                }
+        } ?: throw PatchException("Weather store method not found on $repositoryType")
+
+        // WeatherMaster pushes data: run the tail of Niagara's own fetch with it (parse, cache,
+        // store), which includes the redraw, without waiting for or depending on a refresh job.
+        repository.addPatchInterface(
+            REPOSITORY_INTERFACE,
+            "patch_applyWeather",
+            """
+                invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+                move-result-wide v0
+                invoke-virtual { p0, p1, v0, v1 }, ${methodSmali(parse)}
+                move-result-object v2
+                invoke-virtual { p0, p1 }, ${methodSmali(cache)}
+                invoke-virtual { p0, v2 }, $repositoryType->${store.name}(Ljava/lang/Object;)V
+                return-void
+            """
+        )
 
         fetchMethod.addInstructions(
             repositoryIndex,

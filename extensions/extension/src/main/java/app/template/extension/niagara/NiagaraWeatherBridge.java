@@ -9,10 +9,10 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.util.Log;
 
+
 import app.template.extension.bridge.BridgeConstants;
 import app.template.extension.bridge.IWeatherBridge;
 
-import java.lang.ref.WeakReference;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -32,7 +32,7 @@ import java.util.concurrent.TimeUnit;
 public final class NiagaraWeatherBridge {
 
     private static final String TAG = "WeatherBridge";
-    private static final long BIND_TIMEOUT_MS = 6_000L;
+    private static final long BIND_TIMEOUT_MS = 15_000L;
     /** A reused payload is dropped after this long, so a removed WeatherMaster stops showing old data. */
     private static final long REUSE_MAX_AGE_MS = 3L * 60L * 60L * 1000L;
 
@@ -44,16 +44,21 @@ public final class NiagaraWeatherBridge {
         return thread;
     });
 
-    private static volatile WeakReference<Object> repository = new WeakReference<>(null);
+    // Strong on purpose: a weak reference had been cleared by the time the broadcast arrived.
+    // Niagara keeps one weather repository for the life of the process, so nothing is leaked.
+    private static volatile Object repository;
     private static volatile String lastGood;
     private static volatile long lastGoodAt;
 
     private NiagaraWeatherBridge() {
     }
 
-    /** Called at the end of the weather repository constructor. */
+    /** Registers Niagara's weather repository: from its constructor and from its refresh method. */
     public static void onRepositoryCreated(Object repo) {
-        repository = new WeakReference<>(repo);
+        if (repo == repository) {
+            return;
+        }
+        repository = repo;
     }
 
     /**
@@ -181,39 +186,72 @@ public final class NiagaraWeatherBridge {
     }
 
     /**
-     * WeatherMaster says it has new data. Pull it first, in the background, and only then run
-     * Niagara's refresh, so that the refresh, wherever it runs, already finds the new data.
-     * {@code done} is called when finished.
+     * WeatherMaster says it has new data. Pull it in the background, then hand it to Niagara
+     * on the main thread the way Niagara's own fetch does, which stores it and redraws the
+     * home screen and agenda. {@code done} is called when finished.
      */
     public static void onWeatherBroadcast(Context context, final Runnable done) {
         final Context app = context.getApplicationContext() != null
             ? context.getApplicationContext() : context;
         BACKGROUND.execute(() -> {
+            final String json;
+            String pulled = null;
             try {
-                pullBlocking(app);
+                pulled = pullBlocking(app);
             } catch (Throwable t) {
                 Log.e(TAG, "pull after broadcast failed", t);
-            } finally {
-                new Handler(Looper.getMainLooper()).post(() -> {
-                    requestRefresh();
+            }
+            json = pulled;
+            new Handler(Looper.getMainLooper()).post(() -> {
+                try {
+                    if (json != null) {
+                        applyWeather(json);
+                    }
+                } finally {
                     if (done != null) {
                         done.run();
                     }
-                });
-            }
+                }
+            });
         });
+    }
+
+    /** Stores the payload in Niagara and redraws, or falls back to a normal refresh. */
+    private static void applyWeather(String json) {
+        Object repo = repository;
+        if (repo == null) {
+            Log.w(TAG, "no weather repository registered, nothing to update");
+            return;
+        }
+        try {
+            if (repo instanceof WeatherRepositoryBridge) {
+                ((WeatherRepositoryBridge) repo).patch_applyWeather(json);
+            } else {
+                java.lang.reflect.Method method =
+                    repo.getClass().getMethod("patch_applyWeather", String.class);
+                method.setAccessible(true);
+                method.invoke(repo, json);
+            }
+        } catch (Throwable t) {
+            Log.e(TAG, "could not apply weather, refreshing instead", t);
+            requestRefresh();
+        }
     }
 
     /** Runs Niagara's refresh, which pulls through {@link #pull(Context)}. */
     public static void requestRefresh() {
+        Object repo = repository;
+        if (repo == null) {
+            Log.w(TAG, "no weather repository registered, refresh skipped");
+            return;
+        }
         try {
-            Object repo = repository.get();
             if (repo instanceof WeatherRepositoryBridge) {
                 ((WeatherRepositoryBridge) repo).patch_refreshNow();
             } else {
-                // Niagara has not created its weather repository in this process yet. It pulls
-                // when it does, so there is nothing to refresh.
-                Log.i(TAG, "weather repository not ready, refresh skipped");
+                java.lang.reflect.Method method = repo.getClass().getMethod("patch_refreshNow");
+                method.setAccessible(true);
+                method.invoke(repo);
             }
         } catch (Throwable t) {
             Log.e(TAG, "refresh request failed", t);

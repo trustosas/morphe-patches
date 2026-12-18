@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 
+
 import app.template.extension.bridge.BridgeConstants;
 
 /** Receives the broadcast the patched WeatherMaster sends after it refreshed its weather. */
