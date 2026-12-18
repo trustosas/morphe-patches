@@ -11,6 +11,7 @@ import android.util.Log;
 
 import app.template.extension.bridge.BridgeConstants;
 import app.template.extension.bridge.IWeatherBridge;
+import app.template.extension.weathermaster.WeatherMasterBridge;
 
 import java.lang.ref.WeakReference;
 import java.util.concurrent.CountDownLatch;
@@ -73,9 +74,11 @@ public final class NiagaraWeatherBridge {
             Context app = context.getApplicationContext() != null
                 ? context.getApplicationContext() : context;
             if (Looper.myLooper() == Looper.getMainLooper()) {
+                Log.i(TAG, "fetch hook ran on the main thread");
                 pullInBackground(app);
                 return reuse();
             }
+            Log.i(TAG, "fetch hook ran off the main thread");
             String json = pullBlocking(app);
             if (json != null) {
                 return json;
@@ -89,6 +92,8 @@ public final class NiagaraWeatherBridge {
     private static String pullBlocking(Context app) {
         for (String packageName : BridgeConstants.WEATHERMASTER_PACKAGES) {
             String json = pullFrom(app, packageName);
+            Log.i(TAG, "pull from " + packageName + ": "
+                + (json == null ? "nothing" : WeatherMasterBridge.describe(json)));
             if (json != null && !json.isEmpty()) {
                 lastGood = json;
                 lastGoodAt = System.currentTimeMillis();
@@ -117,6 +122,40 @@ public final class NiagaraWeatherBridge {
                 pulling.set(false);
             }
         });
+    }
+
+    /** TEMPORARY diagnostics: the "now" state Niagara computed, read by shape, not by name. */
+    private static String describeNow(Object repo) {
+        try {
+            for (java.lang.reflect.Field field : repo.getClass().getDeclaredFields()) {
+                java.lang.reflect.Field[] inner = field.getType().getDeclaredFields();
+                int longs = 0, strings = 0, integers = 0;
+                for (java.lang.reflect.Field f : inner) {
+                    if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+                    if (f.getType() == long.class) longs++;
+                    else if (f.getType() == String.class) strings++;
+                    else if (f.getType() == Integer.class) integers++;
+                    else longs = -100;
+                }
+                if (longs == 1 && strings == 2 && integers == 1) {
+                    field.setAccessible(true);
+                    Object value = field.get(repo);
+                    if (value == null) {
+                        return "null";
+                    }
+                    StringBuilder sb = new StringBuilder();
+                    for (java.lang.reflect.Field f : inner) {
+                        if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+                        f.setAccessible(true);
+                        sb.append(f.get(value)).append(" | ");
+                    }
+                    return sb.toString();
+                }
+            }
+        } catch (Throwable t) {
+            return "unreadable: " + t;
+        }
+        return "state not found";
     }
 
     private static String reuse() {
@@ -217,6 +256,7 @@ public final class NiagaraWeatherBridge {
             Object repo = repository.get();
             if (repo instanceof WeatherRepositoryBridge) {
                 ((WeatherRepositoryBridge) repo).patch_applyWeather(json);
+                Log.i(TAG, "applied; Niagara now holds: " + describeNow(repo));
                 return;
             }
             Log.i(TAG, "weather repository not ready, nothing to update");
@@ -231,6 +271,7 @@ public final class NiagaraWeatherBridge {
         try {
             Object repo = repository.get();
             if (repo instanceof WeatherRepositoryBridge) {
+                Log.i(TAG, "refresh requested");
                 ((WeatherRepositoryBridge) repo).patch_refreshNow();
             } else {
                 // Niagara has not created its weather repository in this process yet. It pulls

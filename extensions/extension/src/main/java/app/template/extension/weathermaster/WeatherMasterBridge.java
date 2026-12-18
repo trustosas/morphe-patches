@@ -45,6 +45,7 @@ public final class WeatherMasterBridge {
         if (context == null || weather == null) {
             return;
         }
+        Log.i(TAG, "weather hook fired");
         final Context app = context.getApplicationContext() != null
             ? context.getApplicationContext() : context;
         try {
@@ -58,6 +59,7 @@ public final class WeatherMasterBridge {
         try {
             long now = System.currentTimeMillis();
             if (now - lastBroadcastAt < DEBOUNCE_MS) {
+                Log.i(TAG, "skipped duplicate call");
                 return;
             }
             String json = WeatherPayloadBuilder.build(context, weather);
@@ -73,8 +75,27 @@ public final class WeatherMasterBridge {
                 .setPackage(BridgeConstants.NIAGARA_PACKAGE)
                 .addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
             context.sendBroadcast(intent);
+            Log.i(TAG, "published " + describe(json) + ", broadcast sent");
         } catch (Throwable t) {
             Log.e(TAG, "publish failed", t);
+        }
+    }
+
+    /** TEMPORARY diagnostics: what is in the payload. */
+    public static String describe(String json) {
+        try {
+            org.json.JSONObject root = new org.json.JSONObject(json);
+            org.json.JSONObject current = root.getJSONObject("forecast").getJSONObject("current");
+            org.json.JSONArray hourly = root.getJSONObject("forecast").getJSONArray("hourly");
+            StringBuilder sb = new StringBuilder("current dt=").append(current.getLong("dt"))
+                .append(" temp=").append(current.getDouble("temp")).append(" hourly=[");
+            for (int i = 0; i < hourly.length() && i < 3; i++) {
+                sb.append(hourly.getJSONObject(i).getLong("dt")).append(':')
+                    .append(hourly.getJSONObject(i).getDouble("temp")).append(' ');
+            }
+            return sb.append("] now=").append(System.currentTimeMillis() / 1000L).toString();
+        } catch (Exception e) {
+            return json.length() + " bytes";
         }
     }
 
