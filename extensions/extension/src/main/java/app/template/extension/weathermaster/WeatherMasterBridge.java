@@ -68,6 +68,7 @@ public final class WeatherMasterBridge {
         try {
             publishNow(context, weather);
         } finally {
+            clearUpdateNotification(context);
             CountDownLatch waiter = refreshWaiter;
             if (waiter != null) {
                 waiter.countDown();
@@ -158,6 +159,26 @@ public final class WeatherMasterBridge {
         } catch (Throwable t) {
             Log.e(TAG, "could not start the weather update", t);
             return false;
+        }
+    }
+
+    /**
+     * WeatherMaster's background update worker posts an "Updating weather" notification when it
+     * starts and removes it when it ends. The payload is published at the very start of the
+     * widget update, and once whoever asked for it unbinds, the process can be stopped before
+     * the worker gets to remove it, which leaves the notification behind. The update is done
+     * as far as the notification is concerned once the payload is out, so remove it here too.
+     */
+    private static void clearUpdateNotification(Context context) {
+        try {
+            int id = Class.forName(
+                "com.pranshulgg.weather_master_app.data.worker.notification"
+                    + ".BackgroundUpdateNotificationConfig")
+                .getField("NOTIFICATION_ID").getInt(null);
+            ((android.app.NotificationManager)
+                context.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(id);
+        } catch (Throwable t) {
+            Log.w(TAG, "could not clear the update notification", t);
         }
     }
 
