@@ -1,3 +1,9 @@
+## [1.6.0-dev.1](https://github.com/trustosas/morphe-patches/compare/v1.5.0...v1.6.0-dev.1) (2026-12-23)
+
+### ✨ New Features
+
+* add "Open in Just Player" share target for videos ([f3a4ba0](https://github.com/trustosas/morphe-patches/commit/f3a4ba0a11db4be22b0a871f2746da31d255b748))
+
 ## [1.5.0](https://github.com/trustosas/morphe-patches/compare/v1.4.0...v1.5.0) (2026-12-22)
 
 ### ✨ New Features
