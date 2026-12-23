@@ -1,3 +1,9 @@
+## [1.6.0-dev.4](https://github.com/trustosas/morphe-patches/compare/v1.6.0-dev.3...v1.6.0-dev.4) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* move the bridge logging into optional debug log patches ([e8cdff7](https://github.com/trustosas/morphe-patches/commit/e8cdff71c92499b4803390044c9ba58c31a8a4ab))
+
 ## [1.6.0-dev.3](https://github.com/trustosas/morphe-patches/compare/v1.6.0-dev.2...v1.6.0-dev.3) (2026-12-23)
 
 ### 🐛 Bug Fixes
