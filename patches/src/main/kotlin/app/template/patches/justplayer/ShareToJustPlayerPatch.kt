@@ -10,7 +10,8 @@ import app.template.patches.shared.childElements
 
 // Lives in the extension (ShareToPlayerActivity.java), declared in the manifest below.
 private const val SHARE_ACTIVITY = "app.template.extension.justplayer.ShareToPlayerActivity"
-private const val SHARE_LABEL = "Open in Just Player"
+// Short on purpose: the share sheet ellipsizes long labels.
+private const val SHARE_LABEL = "Open Video"
 
 private val COMPATIBILITY_JUST_PLAYER_SHARE = Compatibility(
     name = "Just (Video) Player",
@@ -27,8 +28,8 @@ private val COMPATIBILITY_JUST_PLAYER_SHARE = Compatibility(
 @Suppress("unused")
 val shareToJustPlayerPatch = patch(
     name = "Open in Just Player share target",
-    description = "Adds \"$SHARE_LABEL\" to the Android share sheet so a video shared from " +
-        "another app (Gallery, Files, Telegram, ...) plays in Just Player.",
+    description = "Adds an \"$SHARE_LABEL\" entry to the Android share sheet so a video shared " +
+        "from another app (Gallery, Files, Telegram, ...) plays in Just Player.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUST_PLAYER_SHARE)
