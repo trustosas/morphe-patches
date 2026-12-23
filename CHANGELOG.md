@@ -1,3 +1,9 @@
+## [1.6.0-dev.3](https://github.com/trustosas/morphe-patches/compare/v1.6.0-dev.2...v1.6.0-dev.3) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* turn the background update failed notification channel off by default ([0300b93](https://github.com/trustosas/morphe-patches/commit/0300b9310e5ba6138f60c5eccedc17016f5b80da))
+
 ## [1.6.0-dev.2](https://github.com/trustosas/morphe-patches/compare/v1.6.0-dev.1...v1.6.0-dev.2) (2026-12-23)
 
 ### 🐛 Bug Fixes

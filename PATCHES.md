@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.6.0-dev.2** (`dev`) · **6 patches** across **4 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.6.0-dev.3** (`dev`) · **8 patches** across **4 apps** · back to [README](README.md)
 
 ---
 
@@ -30,6 +30,7 @@
 
 | Patch | Details |
 |---|---|
+| **Mute background update failures** | Creates WeatherMaster's "Background update failed" notification channel turned off. It can be turned back on in the system notification settings. |
 | **WeatherMaster weather broadcast** | Shares the default location's weather with the patched Niagara Launcher. After every refresh (background updates and in-app) a broadcast tells Niagara there is new data, and Niagara pulls it over an AIDL service. Requires the "WeatherMaster weather source" patch applied to Niagara Launcher. |
 
 ---
@@ -40,6 +41,7 @@
 
 | Patch | Details |
 |---|---|
+| **Mute background update failures** | Creates WeatherMaster's "Background update failed" notification channel turned off. It can be turned back on in the system notification settings. |
 | **WeatherMaster weather broadcast** | Shares the default location's weather with the patched Niagara Launcher. After every refresh (background updates and in-app) a broadcast tells Niagara there is new data, and Niagara pulls it over an AIDL service. Requires the "WeatherMaster weather source" patch applied to Niagara Launcher. |
 
 ---
