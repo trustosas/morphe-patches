@@ -15,7 +15,7 @@ internal object WidgetUpdateFingerprint : Fingerprint(
 )
 
 /**
- * DIAGNOSTICS: the call that shows the "Background update failed" notification, with the error
+ * Used by the debug log patch: the call that shows the "Background update failed" notification, with the error
  * text and a context.
  */
 internal object UpdateFailedNotificationFingerprint : Fingerprint(
