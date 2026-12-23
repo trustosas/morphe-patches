@@ -1,3 +1,9 @@
+## [1.6.0-dev.2](https://github.com/trustosas/morphe-patches/compare/v1.6.0-dev.1...v1.6.0-dev.2) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* shorten share target label so the share sheet does not truncate it ([cdc275d](https://github.com/trustosas/morphe-patches/commit/cdc275db9c8c97e195f6c8c33334c5d2479f7839))
+
 ## [1.6.0-dev.1](https://github.com/trustosas/morphe-patches/compare/v1.5.0...v1.6.0-dev.1) (2026-12-23)
 
 ### ✨ New Features
