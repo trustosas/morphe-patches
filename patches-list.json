@@ -1,7 +1,34 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.7.0-dev.1",
+  "version": "1.7.0-dev.2",
   "patches": [
+    {
+      "name": "Fix cover art in Ogg files with lowercase tags",
+      "description": "Vorbis tag names are case-insensitive, but the player only recognises the cover art tag in capitals. Files tagged \"metadata_block_picture\" (lowercase) showed no cover art. Makes that comparison ignore case.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.brouken.player",
+          "name": "Just (Video) Player",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#1A1A1A",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
     {
       "name": "Mute background update failures",
       "description": "Creates WeatherMaster's \"Background update failed\" notification channel turned off. It can be turned back on in the system notification settings.",

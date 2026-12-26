@@ -1,3 +1,9 @@
+## [1.7.0-dev.2](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.1...v1.7.0-dev.2) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* show cover art in Ogg files with a lowercase metadata_block_picture tag ([0d21508](https://github.com/trustosas/morphe-patches/commit/0d21508ada0d351d8879669900ba8c6093b39876))
+
 ## [1.7.0-dev.1](https://github.com/trustosas/morphe-patches/compare/v1.6.0...v1.7.0-dev.1) (2026-12-26)
 
 ### ✨ New Features
