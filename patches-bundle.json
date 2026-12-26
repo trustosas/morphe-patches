@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-26T12:07:32",
-  "description": "## [1.7.0-dev.2](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.1...v1.7.0-dev.2) (2026-12-26)\n\n### 🐛 Bug Fixes\n\n* show cover art in Ogg files with a lowercase metadata_block_picture tag ([0d21508](https://github.com/trustosas/morphe-patches/commit/0d21508ada0d351d8879669900ba8c6093b39876))",
-  "download_url": "https://github.com/trustosas/morphe-patches/releases/download/v1.7.0-dev.2/patches-1.7.0-dev.2.mpp",
+  "created_at": "2026-12-26T13:18:15",
+  "description": "## [1.7.0-dev.3](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.2...v1.7.0-dev.3) (2026-12-26)\n\n### 🐛 Bug Fixes\n\n* attribute the cover art patch to Vorbis instead of Ogg ([d71a781](https://github.com/trustosas/morphe-patches/commit/d71a781d1a18e4711eb5a3d9df2bbbe2b51f74b0))",
+  "download_url": "https://github.com/trustosas/morphe-patches/releases/download/v1.7.0-dev.3/patches-1.7.0-dev.3.mpp",
   "signature_download_url": "",
-  "version": "1.7.0-dev.2"
+  "version": "1.7.0-dev.3"
 }
