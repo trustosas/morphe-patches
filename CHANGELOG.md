@@ -1,3 +1,27 @@
+## [1.7.0-dev.4](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.3...v1.7.0-dev.4) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* send the chance of rain to Niagara as the exact whole percent ([af83b1b](https://github.com/trustosas/morphe-patches/commit/af83b1ba10b770c67aa4cdcd917bb6e10166f680))
+
+## [1.7.0-dev.3](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.2...v1.7.0-dev.3) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* attribute the cover art patch to Vorbis instead of Ogg ([d71a781](https://github.com/trustosas/morphe-patches/commit/d71a781d1a18e4711eb5a3d9df2bbbe2b51f74b0))
+
+## [1.7.0-dev.2](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.1...v1.7.0-dev.2) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* show cover art in Ogg files with a lowercase metadata_block_picture tag ([0d21508](https://github.com/trustosas/morphe-patches/commit/0d21508ada0d351d8879669900ba8c6093b39876))
+
+## [1.7.0-dev.1](https://github.com/trustosas/morphe-patches/compare/v1.6.0...v1.7.0-dev.1) (2026-12-26)
+
+### ✨ New Features
+
+* let the share target open audio as well, label it "Open in" ([dc56a90](https://github.com/trustosas/morphe-patches/commit/dc56a901fe87dd57f2ac85c2864fe7a4683662b9))
+
 ## [1.6.0](https://github.com/trustosas/morphe-patches/compare/v1.5.0...v1.6.0) (2026-12-25)
 
 ### ✨ New Features
