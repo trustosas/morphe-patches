@@ -1,3 +1,9 @@
+## [1.7.0-dev.1](https://github.com/trustosas/morphe-patches/compare/v1.6.0...v1.7.0-dev.1) (2026-12-26)
+
+### ✨ New Features
+
+* let the share target open audio as well, label it "Open in" ([dc56a90](https://github.com/trustosas/morphe-patches/commit/dc56a901fe87dd57f2ac85c2864fe7a4683662b9))
+
 ## [1.6.0](https://github.com/trustosas/morphe-patches/compare/v1.5.0...v1.6.0) (2026-12-25)
 
 ### ✨ New Features
