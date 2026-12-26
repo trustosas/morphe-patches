@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.7.0-dev.2** (`dev`) · **12 patches** across **4 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.7.0-dev.3** (`dev`) · **12 patches** across **4 apps** · back to [README](README.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 | Patch | Details |
 |---|---|
-| **Fix cover art in Ogg files with lowercase tags** | Vorbis tag names are case-insensitive, but the player only recognises the cover art tag in capitals. Files tagged "metadata_block_picture" (lowercase) showed no cover art. Makes that comparison ignore case. |
+| **Fix Vorbis cover art with lowercase tags** | Vorbis comment names are case-insensitive, but the player only recognises the cover art tag (METADATA_BLOCK_PICTURE) in capitals. Files tagged "metadata_block_picture" (lowercase) showed no cover art. Makes that comparison ignore case. |
 | **Open in Just Player share target** | Adds an "Open in" entry to the Android share sheet so a video or audio file shared from another app (Gallery, Files, Telegram, ...) plays in Just Player. |
 | **Use title tag instead of filename** | Reads the title from the media's embedded tags instead of forcing the filename, so media session consumers such as scrobblers get the real track title. |
 

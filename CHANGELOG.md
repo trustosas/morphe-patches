@@ -1,3 +1,9 @@
+## [1.7.0-dev.3](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.2...v1.7.0-dev.3) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* attribute the cover art patch to Vorbis instead of Ogg ([d71a781](https://github.com/trustosas/morphe-patches/commit/d71a781d1a18e4711eb5a3d9df2bbbe2b51f74b0))
+
 ## [1.7.0-dev.2](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.1...v1.7.0-dev.2) (2026-12-26)
 
 ### 🐛 Bug Fixes
