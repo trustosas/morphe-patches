@@ -1,3 +1,9 @@
+## [1.7.0-dev.4](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.3...v1.7.0-dev.4) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* send the chance of rain to Niagara as the exact whole percent ([af83b1b](https://github.com/trustosas/morphe-patches/commit/af83b1ba10b770c67aa4cdcd917bb6e10166f680))
+
 ## [1.7.0-dev.3](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.2...v1.7.0-dev.3) (2026-12-26)
 
 ### 🐛 Bug Fixes
