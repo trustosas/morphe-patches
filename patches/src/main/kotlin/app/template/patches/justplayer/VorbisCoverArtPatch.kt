@@ -12,7 +12,7 @@ import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 
-private val COMPATIBILITY_JUST_PLAYER_OGG_ART = Compatibility(
+private val COMPATIBILITY_JUST_PLAYER_VORBIS_ART = Compatibility(
     name = "Just (Video) Player",
     packageName = "com.brouken.player",
     apkFileType = ApkFileType.APK,
@@ -44,14 +44,14 @@ private object VorbisPictureKeyFingerprint : Fingerprint(
 )
 
 @Suppress("unused")
-val oggCoverArtPatch = patch(
-    name = "Fix cover art in Ogg files with lowercase tags",
-    description = "Vorbis tag names are case-insensitive, but the player only recognises the cover " +
-        "art tag in capitals. Files tagged \"metadata_block_picture\" (lowercase) showed no cover art. " +
-        "Makes that comparison ignore case.",
+val vorbisCoverArtPatch = patch(
+    name = "Fix Vorbis cover art with lowercase tags",
+    description = "Vorbis comment names are case-insensitive, but the player only recognises the " +
+        "cover art tag (METADATA_BLOCK_PICTURE) in capitals. Files tagged \"metadata_block_picture\" " +
+        "(lowercase) showed no cover art. Makes that comparison ignore case.",
     default = true,
 ) {
-    compatibleWith(COMPATIBILITY_JUST_PLAYER_OGG_ART)
+    compatibleWith(COMPATIBILITY_JUST_PLAYER_VORBIS_ART)
 
     execute {
         val match = VorbisPictureKeyFingerprint.instructionMatches[1]
