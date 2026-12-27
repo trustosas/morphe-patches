@@ -265,14 +265,26 @@ public final class WeatherMasterBridge {
         }
     }
 
-    /** DIAGNOSTICS: a short description of a payload. */
-    static String summary(String json) {
+    /**
+     * Debug log: a short description of a payload, including the rain chance of the first
+     * hours (as Niagara will show it) and how long ago each of those hours started.
+     */
+    public static String summary(String json) {
         try {
             org.json.JSONObject root = new org.json.JSONObject(json);
-            org.json.JSONObject current = root.getJSONObject("forecast").getJSONObject("current");
+            org.json.JSONObject forecast = root.getJSONObject("forecast");
+            org.json.JSONObject current = forecast.getJSONObject("current");
+            org.json.JSONArray hourly = forecast.getJSONArray("hourly");
+            long now = System.currentTimeMillis() / 1000L;
             long timestamp = root.optLong("timestamp", 0L);
-            return "timestamp age " + ((System.currentTimeMillis() / 1000L) - timestamp)
-                + " s, current temp " + current.getDouble("temp");
+            StringBuilder hours = new StringBuilder();
+            for (int i = 0; i < hourly.length() && i < 3; i++) {
+                org.json.JSONObject point = hourly.getJSONObject(i);
+                hours.append(Math.round(point.optDouble("pop", 0.0) * 100.0)).append("% (hour ")
+                    .append((now - point.getLong("dt")) / 60L).append(" min ago) ");
+            }
+            return "timestamp age " + (now - timestamp) + " s, current temp "
+                + current.getDouble("temp") + ", rain chance of first hours: " + hours;
         } catch (Exception e) {
             return json.length() + " bytes";
         }
