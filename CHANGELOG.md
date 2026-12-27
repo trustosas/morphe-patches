@@ -1,3 +1,9 @@
+## [1.7.0-dev.6](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.5...v1.7.0-dev.6) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* keep the rain chance of an hour that has started ([f0ecff2](https://github.com/trustosas/morphe-patches/commit/f0ecff2310ba475dd05405f864059be6de46cf11))
+
 ## [1.7.0-dev.5](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.4...v1.7.0-dev.5) (2026-12-27)
 
 ### 🐛 Bug Fixes
