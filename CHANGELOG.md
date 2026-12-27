@@ -1,3 +1,9 @@
+## [1.7.0-dev.5](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.4...v1.7.0-dev.5) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* add the rain chance and its hour to the bridge debug log ([87693c5](https://github.com/trustosas/morphe-patches/commit/87693c51c1f23b7352e0d4256be605e0209b9d9d))
+
 ## [1.7.0-dev.4](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.3...v1.7.0-dev.4) (2026-12-26)
 
 ### 🐛 Bug Fixes
