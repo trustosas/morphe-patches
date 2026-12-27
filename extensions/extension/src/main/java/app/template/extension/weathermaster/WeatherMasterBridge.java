@@ -93,6 +93,7 @@ public final class WeatherMasterBridge {
                 Log.w(TAG, "weather has no usable data, nothing published");
                 return;
             }
+            json = keepStartedHours(json, readPayload(context));
             latest = json;
             writeFile(context, json);
             lastBroadcastAt = now;
@@ -106,6 +107,52 @@ public final class WeatherMasterBridge {
             }
         } catch (Throwable t) {
             Log.e(TAG, "publish failed", t);
+        }
+    }
+
+    /**
+     * WeatherMaster's own screen shows the rain chance an hour had before it started, but a
+     * payload built from a fresh fetch (the update worker) carries the web service's value
+     * for the hour in progress, which is 0% for the hour that has just begun. The logs show
+     * both for the same hour 30 seconds apart. So that Niagara matches the app, hours that
+     * have already started keep the rain chance of the previous payload for the same place.
+     */
+    private static String keepStartedHours(String json, String previous) {
+        if (previous == null) {
+            return json;
+        }
+        try {
+            org.json.JSONObject fresh = new org.json.JSONObject(json);
+            org.json.JSONObject old = new org.json.JSONObject(previous);
+            if (!old.optString("lat").equals(fresh.optString("lat"))
+                || !old.optString("long").equals(fresh.optString("long"))) {
+                return json;
+            }
+            org.json.JSONArray oldHours = old.getJSONObject("forecast").getJSONArray("hourly");
+            java.util.Map<Long, Double> oldPops = new java.util.HashMap<>();
+            for (int i = 0; i < oldHours.length(); i++) {
+                org.json.JSONObject hour = oldHours.getJSONObject(i);
+                oldPops.put(hour.getLong("dt"), hour.optDouble("pop", 0.0));
+            }
+            long nowSeconds = System.currentTimeMillis() / 1000L;
+            org.json.JSONArray hours = fresh.getJSONObject("forecast").getJSONArray("hourly");
+            int kept = 0;
+            for (int i = 0; i < hours.length(); i++) {
+                org.json.JSONObject hour = hours.getJSONObject(i);
+                long dt = hour.getLong("dt");
+                Double before = oldPops.get(dt);
+                if (dt <= nowSeconds && before != null
+                    && Math.abs(before - hour.optDouble("pop", 0.0)) > 0.0001) {
+                    hour.put("pop", before);
+                    kept++;
+                }
+            }
+            if (BridgeLog.enabled()) {
+                BridgeLog.log("rain chance of " + kept + " started hour(s) kept from the previous payload");
+            }
+            return kept == 0 ? json : fresh.toString();
+        } catch (Exception e) {
+            return json;
         }
     }
 
