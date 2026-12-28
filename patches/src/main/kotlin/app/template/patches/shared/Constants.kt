@@ -93,8 +93,8 @@ object Constants {
             // Every patch step finds its targets by structure, never by obfuscated name,
             // so newer versions are expected to work.
             AppTarget(version = null, isExperimental = true),
-            // Version the patch was developed against.
-            AppTarget(version = "1.16.41")
+            // Latest version the patches were tested on.
+            AppTarget(version = "1.16.43")
         )
     )
 
