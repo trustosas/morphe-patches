@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-27T20:46:59",
-  "description": "## [1.7.0-dev.6](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.5...v1.7.0-dev.6) (2026-12-27)\n\n### 🐛 Bug Fixes\n\n* keep the rain chance of an hour that has started ([f0ecff2](https://github.com/trustosas/morphe-patches/commit/f0ecff2310ba475dd05405f864059be6de46cf11))",
-  "download_url": "https://github.com/trustosas/morphe-patches/releases/download/v1.7.0-dev.6/patches-1.7.0-dev.6.mpp",
+  "created_at": "2026-12-28T11:10:09",
+  "description": "## [1.7.0-dev.7](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.6...v1.7.0-dev.7) (2026-12-28)\n\n### 🐛 Bug Fixes\n\n* support Niagara Launcher 1.16.43 ([48cc606](https://github.com/trustosas/morphe-patches/commit/48cc606d5d585fb0569ff5615754371e414fdb4e))",
+  "download_url": "https://github.com/trustosas/morphe-patches/releases/download/v1.7.0-dev.7/patches-1.7.0-dev.7.mpp",
   "signature_download_url": "",
-  "version": "1.7.0-dev.6"
+  "version": "1.7.0-dev.7"
 }
