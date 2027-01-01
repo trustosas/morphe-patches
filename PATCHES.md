@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.7.0-dev.7** (`dev`) · **12 patches** across **4 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.7.0-dev.8** (`dev`) · **12 patches** across **4 apps** · back to [README](README.md)
 
 ---
 
@@ -16,7 +16,7 @@
 
 ## Niagara Launcher (bitpit.launcher)
 
-**Supported versions:** `1.16.43`
+**Supported versions:** `1.16.44`
 
 | Patch | Details |
 |---|---|

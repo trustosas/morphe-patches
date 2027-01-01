@@ -1,3 +1,9 @@
+## [1.7.0-dev.8](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.7...v1.7.0-dev.8) (2027-01-01)
+
+### 🐛 Bug Fixes
+
+* support Niagara Launcher 1.16.44 ([7380074](https://github.com/trustosas/morphe-patches/commit/7380074a64db7f03fe3d77dcbf8ee2a86e9785ba))
+
 ## [1.7.0-dev.7](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.6...v1.7.0-dev.7) (2026-12-28)
 
 ### 🐛 Bug Fixes
