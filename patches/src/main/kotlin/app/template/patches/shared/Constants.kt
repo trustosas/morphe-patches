@@ -94,7 +94,7 @@ object Constants {
             // so newer versions are expected to work.
             AppTarget(version = null, isExperimental = true),
             // Latest version the patches were tested on.
-            AppTarget(version = "1.16.43")
+            AppTarget(version = "1.16.44")
         )
     )
 
