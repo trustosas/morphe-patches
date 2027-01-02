@@ -81,7 +81,7 @@ final class WeatherPayloadBuilder {
                 .put("dt", timeMs / 1000L)
                 .put("temp", round(temp))
                 .put("feels_like", round(temp))
-                .put("pop", pop == null ? 0.0 : round(pop / 100.0))
+                .put("pop", popFraction(pop))
                 .put("weather", conditions(
                     context,
                     call(hour, "getWeatherCondition"),
@@ -155,7 +155,7 @@ final class WeatherPayloadBuilder {
                     .put("night", round(min))
                     .put("eve", round(max))
                     .put("morn", round(min)))
-                .put("pop", pop == null ? 0.0 : round(pop / 100.0))
+                .put("pop", popFraction(pop))
                 .put("weather", conditions(
                     context,
                     call(day, "getWeatherCondition"),
@@ -354,6 +354,19 @@ final class WeatherPayloadBuilder {
 
     private static long longOf(Object value, long fallback) {
         return value instanceof Number ? ((Number) value).longValue() : fallback;
+    }
+
+    /**
+     * Chance of rain as the 0..1 fraction Niagara expects. WeatherMaster has whole percents, and
+     * Niagara turns the fraction back into a percent, so a rounded fraction (0.55 to 0.6) shows
+     * a different number. A small offset keeps the percent exact whether Niagara rounds or cuts
+     * the value off, which a float such as 0.57 * 100 = 56.999996 would not.
+     */
+    private static double popFraction(Double percent) {
+        if (percent == null) {
+            return 0.0;
+        }
+        return Math.min(1.0, Math.round((percent + 0.2) * 100.0) / 10000.0);
     }
 
     private static double round(double value) {

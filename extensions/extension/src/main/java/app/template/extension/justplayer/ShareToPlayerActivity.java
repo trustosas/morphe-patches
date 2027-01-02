@@ -8,7 +8,7 @@ import android.os.Bundle;
 import android.text.TextUtils;
 
 /**
- * Share-sheet entry "Open in Just Player". Receives ACTION_SEND with a video, then hands the same
+ * Share-sheet entry "Open in". Receives ACTION_SEND with a video or audio file, then hands the same
  * Uri to Just Player's PlayerActivity as a normal VIEW intent, which it already supports.
  * Invisible (Theme.NoDisplay): it always finishes inside onCreate.
  */
@@ -37,8 +37,13 @@ public class ShareToPlayerActivity extends Activity {
 
         String type = shared.getType();
         if (TextUtils.isEmpty(type) || type.endsWith("/*")) {
+            // Wildcard or missing type: ask the provider, else keep what was shared (video or audio).
             String resolved = getContentResolver().getType(uri);
-            type = TextUtils.isEmpty(resolved) ? "video/*" : resolved;
+            if (!TextUtils.isEmpty(resolved)) {
+                type = resolved;
+            } else if (TextUtils.isEmpty(type)) {
+                type = "video/*";
+            }
         }
 
         Intent view = new Intent(Intent.ACTION_VIEW);

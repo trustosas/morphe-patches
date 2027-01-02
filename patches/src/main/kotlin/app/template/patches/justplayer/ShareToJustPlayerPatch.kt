@@ -10,8 +10,10 @@ import app.template.patches.shared.childElements
 
 // Lives in the extension (ShareToPlayerActivity.java), declared in the manifest below.
 private const val SHARE_ACTIVITY = "app.template.extension.justplayer.ShareToPlayerActivity"
-// Short on purpose: the share sheet ellipsizes long labels.
-private const val SHARE_LABEL = "Open Video"
+private val SHARE_MIME_TYPES = listOf("video/*", "audio/*", "application/ogg")
+
+// Short on purpose: the share sheet ellipsizes long labels. The app icon shows next to it.
+private const val SHARE_LABEL = "Open in"
 
 private val COMPATIBILITY_JUST_PLAYER_SHARE = Compatibility(
     name = "Just (Video) Player",
@@ -28,8 +30,8 @@ private val COMPATIBILITY_JUST_PLAYER_SHARE = Compatibility(
 @Suppress("unused")
 val shareToJustPlayerPatch = patch(
     name = "Open in Just Player share target",
-    description = "Adds an \"$SHARE_LABEL\" entry to the Android share sheet so a video shared " +
-        "from another app (Gallery, Files, Telegram, ...) plays in Just Player.",
+    description = "Adds an \"$SHARE_LABEL\" entry to the Android share sheet so a video or audio " +
+        "file shared from another app (Gallery, Files, Telegram, ...) plays in Just Player.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_JUST_PLAYER_SHARE)
@@ -43,8 +45,9 @@ val shareToJustPlayerPatch = patch(
                     .any { it.getAttribute("android:name") == SHARE_ACTIVITY }
             ) return@use
 
-            // Just Player's own SEND filter only takes text/plain (shared links), so a shared video
-            // file never listed it. This trampoline accepts video/* and forwards it as a VIEW.
+            // Just Player's own SEND filter only takes text/plain (shared links), so a shared media
+            // file never listed it. This trampoline accepts video/* and audio/* and forwards it as
+            // a VIEW. application/ogg is included because some providers report .ogg that way.
             val activity = manifest.createElement("activity").apply {
                 setAttribute("android:name", SHARE_ACTIVITY)
                 setAttribute("android:exported", "true")
@@ -61,9 +64,11 @@ val shareToJustPlayerPatch = patch(
                 appendChild(manifest.createElement("category").apply {
                     setAttribute("android:name", "android.intent.category.DEFAULT")
                 })
-                appendChild(manifest.createElement("data").apply {
-                    setAttribute("android:mimeType", "video/*")
-                })
+                SHARE_MIME_TYPES.forEach { mimeType ->
+                    appendChild(manifest.createElement("data").apply {
+                        setAttribute("android:mimeType", mimeType)
+                    })
+                }
             }
 
             activity.appendChild(filter)

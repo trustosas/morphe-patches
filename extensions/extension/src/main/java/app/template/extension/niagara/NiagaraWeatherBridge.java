@@ -17,6 +17,7 @@ import android.util.Log;
 
 import app.template.extension.bridge.BridgeConstants;
 import app.template.extension.bridge.BridgeLog;
+import app.template.extension.weathermaster.WeatherMasterBridge;
 import app.template.extension.bridge.IWeatherBridge;
 
 import java.util.concurrent.CountDownLatch;
@@ -250,7 +251,8 @@ public final class NiagaraWeatherBridge {
                 lastGoodAt = System.currentTimeMillis();
                 if (BridgeLog.enabled()) {
                     BridgeLog.log("pull end after " + (lastGoodAt - started) + " ms: data age "
-                        + (lastGoodAt - payloadTimeMillis(json)) / 1000L + " s");
+                        + (lastGoodAt - payloadTimeMillis(json)) / 1000L + " s, "
+                        + WeatherMasterBridge.summary(json));
                 }
                 return json;
             }
@@ -403,7 +405,9 @@ public final class NiagaraWeatherBridge {
         try {
             if (repo instanceof WeatherRepositoryBridge) {
                 ((WeatherRepositoryBridge) repo).patch_applyWeather(json);
-                BridgeLog.log("applied to Niagara");
+                if (BridgeLog.enabled()) {
+                    BridgeLog.log("applied to Niagara: " + WeatherMasterBridge.summary(json));
+                }
             } else {
                 java.lang.reflect.Method method =
                     repo.getClass().getMethod("patch_applyWeather", String.class);

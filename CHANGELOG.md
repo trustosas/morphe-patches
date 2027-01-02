@@ -1,3 +1,51 @@
+## [1.7.0-dev.8](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.7...v1.7.0-dev.8) (2027-01-01)
+
+### 🐛 Bug Fixes
+
+* support Niagara Launcher 1.16.44 ([7380074](https://github.com/trustosas/morphe-patches/commit/7380074a64db7f03fe3d77dcbf8ee2a86e9785ba))
+
+## [1.7.0-dev.7](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.6...v1.7.0-dev.7) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* support Niagara Launcher 1.16.43 ([48cc606](https://github.com/trustosas/morphe-patches/commit/48cc606d5d585fb0569ff5615754371e414fdb4e))
+
+## [1.7.0-dev.6](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.5...v1.7.0-dev.6) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* keep the rain chance of an hour that has started ([f0ecff2](https://github.com/trustosas/morphe-patches/commit/f0ecff2310ba475dd05405f864059be6de46cf11))
+
+## [1.7.0-dev.5](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.4...v1.7.0-dev.5) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* add the rain chance and its hour to the bridge debug log ([87693c5](https://github.com/trustosas/morphe-patches/commit/87693c51c1f23b7352e0d4256be605e0209b9d9d))
+
+## [1.7.0-dev.4](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.3...v1.7.0-dev.4) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* send the chance of rain to Niagara as the exact whole percent ([af83b1b](https://github.com/trustosas/morphe-patches/commit/af83b1ba10b770c67aa4cdcd917bb6e10166f680))
+
+## [1.7.0-dev.3](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.2...v1.7.0-dev.3) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* attribute the cover art patch to Vorbis instead of Ogg ([d71a781](https://github.com/trustosas/morphe-patches/commit/d71a781d1a18e4711eb5a3d9df2bbbe2b51f74b0))
+
+## [1.7.0-dev.2](https://github.com/trustosas/morphe-patches/compare/v1.7.0-dev.1...v1.7.0-dev.2) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* show cover art in Ogg files with a lowercase metadata_block_picture tag ([0d21508](https://github.com/trustosas/morphe-patches/commit/0d21508ada0d351d8879669900ba8c6093b39876))
+
+## [1.7.0-dev.1](https://github.com/trustosas/morphe-patches/compare/v1.6.0...v1.7.0-dev.1) (2026-12-26)
+
+### ✨ New Features
+
+* let the share target open audio as well, label it "Open in" ([dc56a90](https://github.com/trustosas/morphe-patches/commit/dc56a901fe87dd57f2ac85c2864fe7a4683662b9))
+
 ## [1.6.0](https://github.com/trustosas/morphe-patches/compare/v1.5.0...v1.6.0) (2026-12-25)
 
 ### ✨ New Features
